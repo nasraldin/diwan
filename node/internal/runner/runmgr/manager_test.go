@@ -44,7 +44,7 @@ func TestRunsAnAgentInItsSandboxStampsSeqCheckpointsAndFinishes(t *testing.T) {
 	}))
 	before := gittest.Git(t, main, "rev-parse", "HEAD")
 	spec := spec()
-	if err, fail := m.Start(t.Context(), spec); err != nil || fail != nil {
+	if err, fail := m.ReserveStart(t.Context(), spec)(); err != nil || fail != nil {
 		t.Fatalf("start %v %v", err, fail)
 	}
 	waitRun(t, m, spec.RunID)
@@ -79,7 +79,7 @@ func TestCheckpointAuthorForNonLatinMachineName(t *testing.T) {
 	m.machine = "جهاز الاختبار"
 	gittest.Git(t, main, "config", "--local", "user.email", "")
 	run := spec()
-	if err, failure := m.Start(t.Context(), run); err != nil || failure != nil {
+	if err, failure := m.ReserveStart(t.Context(), run)(); err != nil || failure != nil {
 		t.Fatalf("start: %v %v", err, failure)
 	}
 	waitRun(t, m, run.RunID)
@@ -407,7 +407,7 @@ func TestR11RunnerLogAndRefusalRedactAnEarlierLookup(t *testing.T) {
 	m.secrets = failingLookup{Store: m.secrets, value: marker}
 	run := spec()
 	run.Secrets = []channel.RunSecret{{Env: "FIRST_KEY", Ref: "first"}, {Env: "SECOND_KEY", Ref: "second"}}
-	got, err := m.Start(t.Context(), run)
+	got, err := m.ReserveStart(t.Context(), run)()
 	if err != nil || got == nil || got.Code != "runner_failed" {
 		t.Fatal("expected a runner_failed refusal")
 	}
@@ -423,7 +423,7 @@ func TestAnswersAKeychainFailureAsATypedRefusal(t *testing.T) {
 	m, _, _ := setup(t, script(nil))
 	spec := spec()
 	spec.Secrets = []channel.RunSecret{{Env: "PROVIDER_KEY", Ref: "missing-key"}}
-	refusal, err := m.Start(t.Context(), spec)
+	refusal, err := m.ReserveStart(t.Context(), spec)()
 	if err != nil || refusal == nil || refusal.Code != "secret_missing" {
 		t.Fatalf("start %v %v", refusal, err)
 	}
@@ -446,7 +446,7 @@ func TestRefusesToStartAgainARunThisMachineAlreadyFinished(t *testing.T) {
 	if err := m.outbox.Remove(spec.RunID); err != nil {
 		t.Fatal(err)
 	}
-	refusal, err := m.Start(t.Context(), spec)
+	refusal, err := m.ReserveStart(t.Context(), spec)()
 	if err != nil || refusal == nil || refusal.Code != "invalid_run" {
 		t.Fatalf("restart %v %v", refusal, err)
 	}
@@ -462,18 +462,18 @@ func TestRefusesUnknownAdaptersRunsOverCapacityAndAMissingMainCopyRepeatsAreNoOp
 	m.max = 1
 	other := spec()
 	other.Adapter = "codex"
-	if refusal, _ := m.Start(t.Context(), other); refusal == nil || refusal.Code != "unknown_adapter" {
+	if refusal, _ := m.ReserveStart(t.Context(), other)(); refusal == nil || refusal.Code != "unknown_adapter" {
 		t.Fatalf("adapter %v", refusal)
 	}
 	missing := spec()
 	missing.Project = "auvra"
 	missing.RunID = uuid.NewString()
-	if refusal, _ := m.Start(t.Context(), missing); refusal == nil || refusal.Code != "worktree_failed" {
+	if refusal, _ := m.ReserveStart(t.Context(), missing)(); refusal == nil || refusal.Code != "worktree_failed" {
 		t.Fatalf("missing %v", refusal)
 	}
 	running := spec()
 	mustStart(t, m, running)
-	if refusal, err := m.Start(t.Context(), running); refusal != nil || err != nil {
+	if refusal, err := m.ReserveStart(t.Context(), running)(); refusal != nil || err != nil {
 		t.Fatalf("repeat %v %v", refusal, err)
 	}
 	if got := m.ActiveRuns(); len(got) != 1 || got[0] != running.RunID {
@@ -483,7 +483,7 @@ func TestRefusesUnknownAdaptersRunsOverCapacityAndAMissingMainCopyRepeatsAreNoOp
 	extra.RunID = uuid.NewString()
 	extra.TaskKey = "AJR-143"
 	extra.Slug = "other"
-	if refusal, _ := m.Start(t.Context(), &extra); refusal == nil || refusal.Code != "at_capacity" {
+	if refusal, _ := m.ReserveStart(t.Context(), &extra)(); refusal == nil || refusal.Code != "at_capacity" {
 		t.Fatalf("capacity %v", refusal)
 	}
 	if refusal, _ := m.Stop(t.Context(), uuid.NewString()); refusal == nil || refusal.Code != "unknown_run" {
@@ -502,7 +502,7 @@ func TestRefusesWithGitUnsupportedBeforeAnythingIsCreatedWhenGitIs2409(t *testin
 	m, folder, main := setup(t, script(nil))
 	before := gittest.Git(t, main, "worktree", "list", "--porcelain")
 	spec := spec()
-	refusal, err := m.Start(t.Context(), spec)
+	refusal, err := m.ReserveStart(t.Context(), spec)()
 	if err != nil || refusal == nil || refusal.Code != "git_unsupported" {
 		t.Fatalf("start %v %v", refusal, err)
 	}
@@ -581,7 +581,7 @@ func startBehindGate(t *testing.T, m *Manager) (*channel.RunSpec, func() *channe
 	spec.Secrets = []channel.RunSecret{{Env: "PROVIDER_KEY", Ref: "claude-api"}}
 	done := make(chan *channel.RunnerCommandError, 1)
 	go func() {
-		refusal, err := m.Start(context.Background(), spec)
+		refusal, err := m.ReserveStart(context.Background(), spec)()
 		if err != nil {
 			t.Errorf("start %v", err)
 		}
@@ -623,8 +623,15 @@ func checkCancelledStart(t *testing.T, shutdown bool) {
 	} else if refusal, err := m.Stop(t.Context(), run.RunID); refusal != nil || err != nil {
 		t.Fatal(refusal, err)
 	}
-	if got := finish(); got == nil || got.Code != "invalid_run" {
-		t.Fatalf("start result %v", got)
+	got := finish()
+	if shutdown && (got == nil || got.Code != "invalid_run") {
+		t.Fatalf("shutdown result %v", got)
+	}
+	if !shutdown {
+		events := readEvents(t, m, run.RunID)
+		if got != nil || len(events) != 1 || events[0].payload("outcome") != "cancelled" {
+			t.Fatalf("stop result %v, events %v", got, events)
+		}
 	}
 	if got := starts.Load(); got != 0 {
 		t.Fatalf("adapter starts = %d", got)
@@ -1008,6 +1015,7 @@ func setupWithLogger(t *testing.T, adapter *fakeAdapter, logger *slog.Logger) (*
 		Env: runner.RunsEnv{
 			Home: folder, Outbox: box, Secrets: keystore.NewFileStore(folder.KeyFolder()),
 			Logger: logger, MachineName: "Test Machine", MaxConcurrency: 2,
+			AuthorizeRun: func(context.Context, channel.RunSpec) error { return nil },
 		},
 		Adapters: []adapters.Adapter{adapter},
 	})
@@ -1028,7 +1036,7 @@ func spec() *channel.RunSpec {
 
 func mustStart(t *testing.T, m *Manager, spec *channel.RunSpec) {
 	t.Helper()
-	refusal, err := m.Start(t.Context(), spec)
+	refusal, err := m.ReserveStart(t.Context(), spec)()
 	if err != nil || refusal != nil {
 		t.Fatalf("start %v %v", refusal, err)
 	}
@@ -1128,5 +1136,165 @@ func TestDiscardWaitsUntilTheAgentStops(t *testing.T) {
 	}
 	if err := m.Discard(t.Context(), request.RunID); err != nil {
 		t.Fatalf("discarding an ended run again: %v", err)
+	}
+}
+
+func TestUsageOutboxPreservesUnknownEstimatedAndExactZero(t *testing.T) {
+	m, _, _ := setup(t, script(nil))
+	run := spec()
+	box, err := m.outbox.Create(run.RunID, run.Project)
+	if err != nil {
+		t.Fatal(err)
+	}
+	holder := &active{box: box}
+	for _, usage := range []adapters.Usage{{InputTokens: 2}, {CostUSD: floatPtr(0)}, {CostUSD: floatPtr(0), Exact: true}} {
+		if err := m.emit(box, redactFor(nil), holder, usage); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := box.Close(); err != nil {
+		t.Fatal(err)
+	}
+	events := pending(t, box)
+	if len(events) != 3 {
+		t.Fatalf("expected three usage events, got %+v", events)
+	}
+	for i, want := range []any{nil, float64(0), float64(0)} {
+		payload := events[i].Payload
+		if price, exists := payload["costUsd"]; !exists || price != want || payload["exact"] != (i == 2) {
+			t.Fatalf("event %d lost price or accuracy: %v", i, payload)
+		}
+	}
+}
+
+func TestStopBeforeAuthorizationDoesNotLaunchOrAskForConsent(t *testing.T) {
+	m, _, _ := setup(t, script(nil))
+	m.authorize = func(context.Context, channel.RunSpec) error {
+		t.Fatal("cancelled attempt asked for consent")
+		return nil
+	}
+	run := spec()
+	work := m.ReserveStart(t.Context(), run)
+	if detail, err := m.Stop(t.Context(), run.RunID); detail != nil || err != nil {
+		t.Fatalf("Stop before authorization: %v, %v", detail, err)
+	}
+	if detail, err := work(); detail != nil || err != nil {
+		t.Fatalf("cancelled start: %v, %v", detail, err)
+	}
+	events := readEvents(t, m, run.RunID)
+	if len(events) != 1 || events[0].Type != "finished" || events[0].payload("outcome") != "cancelled" {
+		t.Fatalf("expected only a cancellation, got %+v", events)
+	}
+}
+
+func TestControlWhileAuthorizing(t *testing.T) {
+	for _, action := range []string{"stop", "pause"} {
+		t.Run(action, func(t *testing.T) {
+			checkPendingConsent(t, action)
+		})
+	}
+}
+
+func checkPendingConsent(t *testing.T, action string) {
+	t.Helper()
+	var launches atomic.Int32
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		launches.Add(1)
+		return success(rc)
+	}))
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	unblock := sync.OnceFunc(func() { close(release) })
+	t.Cleanup(unblock)
+	m.authorize = func(context.Context, channel.RunSpec) error {
+		close(entered)
+		<-release
+		return nil // A delayed Yes cannot overrule a later Stop or Pause.
+	}
+	run := spec()
+	work := m.ReserveStart(t.Context(), run)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		if detail, err := work(); detail != nil || err != nil {
+			t.Errorf("start result: %v %v", detail, err)
+		}
+	}()
+	select {
+	case <-entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("authorization did not begin")
+	}
+	control, kind, field, want := m.Stop, "finished", "outcome", "cancelled"
+	if action == "pause" {
+		control, kind, field, want = m.Pause, "paused", "reason", "requested"
+	}
+	if detail, err := control(t.Context(), run.RunID); detail != nil || err != nil {
+		t.Fatalf("%s while authorizing: %v %v", action, detail, err)
+	}
+	unblock()
+	<-done
+	events := readEvents(t, m, run.RunID)
+	if launches.Load() != 0 || len(events) != 1 || events[0].Type != kind || events[0].payload(field) != want {
+		t.Fatalf("%d launches, events %+v", launches.Load(), events)
+	}
+	if action == "pause" {
+		resumeBeforeCheckout(t, m, run)
+	}
+}
+
+func resumeBeforeCheckout(t *testing.T, m *Manager, prior *channel.RunSpec) {
+	t.Helper()
+	next := *prior
+	next.RunID = uuid.NewString()
+	create := true
+	next.NewBranch = &create
+	var checked atomic.Bool
+	m.authorize = func(_ context.Context, s channel.RunSpec) error {
+		checked.Store(s.RunID == next.RunID)
+		return nil
+	}
+	mustStart(t, m, &next)
+	waitRun(t, m, next.RunID)
+	events := readEvents(t, m, next.RunID)
+	if !checked.Load() || len(events) < 2 || events[len(events)-1].payload("outcome") != "succeeded" {
+		t.Fatalf("attempt missing new consent or checkout: %v", events)
+	}
+}
+
+func TestMissingDeviceAuthorizationCannotReachAnAdapter(t *testing.T) {
+	m, _, _ := setup(t, script(nil))
+	m.authorize = nil
+	run := spec()
+	detail, err := m.ReserveStart(t.Context(), run)()
+	if err != nil || detail == nil || detail.Code != "authorization_required" || m.outbox.Get(run.RunID) != nil {
+		t.Fatalf("missing consent accepted: %v, %v", detail, err)
+	}
+}
+
+func TestAuthorizationRejectsAChangedDestination(t *testing.T) {
+	m, _, repo := setup(t, script(nil))
+	link := filepath.Join(t.TempDir(), "selected")
+	if err := os.Symlink(repo, link); err != nil {
+		t.Fatal(err)
+	}
+	canonical, err := filepath.EvalSymlinks(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.authorize = func(_ context.Context, request channel.RunSpec) error {
+		if request.Folder == nil || *request.Folder != canonical {
+			t.Fatalf("authorizer did not see canonical folder: %+v", request.Folder)
+		}
+		if err := os.Remove(link); err != nil {
+			t.Fatal(err)
+		}
+		return os.Symlink(t.TempDir(), link)
+	}
+	run := spec()
+	run.Folder = &link
+	detail, err := m.ReserveStart(t.Context(), run)()
+	if err != nil || detail == nil || detail.Code != "authorization_required" || m.outbox.Get(run.RunID) != nil {
+		t.Fatalf("changed folder was not denied: %v, %v", detail, err)
 	}
 }

@@ -79,8 +79,6 @@ func asJSON(t *testing.T, v any) map[string]any {
 	return out
 }
 
-// The cases of apps/server/src/routes/passkeys.test.ts "passkey registration and sign-in" and
-// "unlock", by name (service level; the HTTP layer is DIW-958).
 func TestPasskeys(t *testing.T) {
 	for _, c := range []struct {
 		name string

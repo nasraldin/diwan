@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -36,6 +37,10 @@ func TestServeCommandBringsUpAMigratedDesktopNode(t *testing.T) {
 	defer transport.CloseIdleConnections()
 	client := &http.Client{Transport: transport, Timeout: 5 * time.Second}
 	awaitDesktopHealth(t, ctx, client, done)
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"system.get-health", "--json"}, &stdout, &stderr); code != 0 || !json.Valid(stdout.Bytes()) {
+		t.Fatalf("CLI could not use the local socket: exit %d, %s", code, stderr.String())
+	}
 
 	rpc := connect.NewClient(connecthttp.NewTransport(client, "http://localhost"))
 	auth := authv1connect.NewAuthServiceClient(rpc)
@@ -130,7 +135,7 @@ func installedDesktopConfig(t *testing.T) service.Config {
 		t.Fatal(err)
 	}
 	prepareDesktopPostgres(t, in.Paths.Data)
-	cfg := service.Config{Data: in.Paths.Data, Local: local.Default(in.Paths.Data).Path, RPID: "localhost", Origins: []string{"http://localhost"}}
+	cfg := service.Config{DesktopVersion: service.DesktopVersion, Data: in.Paths.Data, Local: local.Default(in.Paths.Data).Path, RPID: "localhost", Origins: []string{"http://localhost"}}
 	raw, err := json.Marshal(cfg)
 	if err != nil {
 		t.Fatal(err)

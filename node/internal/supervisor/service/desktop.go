@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"slices"
 )
 
@@ -22,13 +21,13 @@ func (in *Installation) ConfigureDesktop(ctx context.Context, opts InstallOption
 	}
 	before, err := ReadConfig(in.Paths.ConfigFile())
 	if err != nil {
-		return Health{}, err
+		return configFailure(err)
 	}
 	next, err := desktopConfig(before, opts)
 	if err != nil {
 		return Health{}, err
 	}
-	if before.DesktopVersion == next.DesktopVersion && before.Listen == next.Listen && before.RPID == next.RPID {
+	if before.Listen == next.Listen && before.RPID == next.RPID {
 		return in.Status(ctx), nil
 	}
 	st, err := in.manager.state(ctx)
@@ -40,7 +39,10 @@ func (in *Installation) ConfigureDesktop(ctx context.Context, opts InstallOption
 			return Health{}, err
 		}
 	}
-	h, err := in.applyDesktopConfig(ctx, before, next)
+	var h Health
+	if err = writeConfig(in.Paths.ConfigFile(), next); err == nil {
+		h, err = in.Start(ctx)
+	}
 	if err == nil {
 		return h, nil
 	}
@@ -48,11 +50,7 @@ func (in *Installation) ConfigureDesktop(ctx context.Context, opts InstallOption
 }
 
 func desktopConfig(before Config, opts InstallOptions) (Config, error) {
-	if before.DesktopVersion > 1 {
-		return Config{}, errors.New("installed node requires a newer desktop")
-	}
 	next := before
-	next.DesktopVersion = 1
 	if before.RPID == "" && len(before.Origins) == 0 {
 		next.RPID, next.Origins = opts.RPID, opts.Origins
 	} else if before.RPID != opts.RPID || !containsOrigins(before.Origins, opts.Origins) {
@@ -62,20 +60,6 @@ func desktopConfig(before Config, opts InstallOptions) (Config, error) {
 		next.Listen = listenAddress(opts.Port)
 	}
 	return next, nil
-}
-
-func (in *Installation) applyDesktopConfig(ctx context.Context, before, next Config) (Health, error) {
-	if err := writeConfig(in.Paths.ConfigFile(), next); err != nil {
-		return Health{}, err
-	}
-	if before.DesktopVersion != 0 {
-		return in.Start(ctx)
-	}
-	program, err := os.Executable()
-	if err != nil {
-		return Health{}, err
-	}
-	return in.Upgrade(ctx, program)
 }
 
 func (in *Installation) restoreDesktopConfig(restore context.Context, before Config, st State) error {

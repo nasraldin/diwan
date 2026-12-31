@@ -2,9 +2,7 @@ package cli
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"os"
 	"strings"
@@ -14,16 +12,14 @@ import (
 )
 
 func TestCLIRejectsInvalidInvocationsBeforeContactingTheNode(t *testing.T) {
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	for _, args := range [][]string{
 		nil, {"unknown"}, {"start", "extra"}, {"stop", "extra"}, {"status", "extra"},
 		{"logs", "--file"}, {"doctor", "--unknown"}, {"system.get-health"},
 	} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			var stderr bytes.Buffer
-			env := Env{Stderr: &stderr, LookupAddr: func(context.Context) (string, error) {
-				t.Fatal("bad arguments reached address lookup")
-				return "", nil
-			}}
+			env := Env{Stderr: &stderr}
 			if exit := Run(t.Context(), args, env); exit != 2 || !strings.Contains(stderr.String(), "Usage: diwan") {
 				t.Fatalf("exit %d, stderr %q", exit, stderr.String())
 			}
@@ -60,13 +56,11 @@ func TestCLIReportsLookupAndLogErrorsWithoutWritingJSON(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"system.get-health", "--json"}, "no HTTP endpoint"},
+		{[]string{"system.get-health", "--json"}, "pass --addr or install the node"},
 		{[]string{"logs", "--file", "../node.log"}, "log name must be a plain file"},
 	} {
 		var stdout, stderr bytes.Buffer
-		exit := Run(t.Context(), tt.args, Env{Stdout: &stdout, Stderr: &stderr, LookupAddr: func(context.Context) (string, error) {
-			return "", errors.New("no HTTP endpoint")
-		}})
+		exit := Run(t.Context(), tt.args, Env{Stdout: &stdout, Stderr: &stderr})
 		if exit != 1 || !strings.Contains(stderr.String(), tt.want) || stdout.Len() != 0 {
 			t.Errorf("%v: exit %d, stdout %q, stderr %q", tt.args, exit, stdout.String(), stderr.String())
 		}

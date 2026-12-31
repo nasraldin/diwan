@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Session lifetimes, as apps/server/src/auth/sessions.ts sets them.
+// Session lifetimes.
 const (
 	// AccessTTL is how long an access token lasts.
 	AccessTTL = 15 * time.Minute
@@ -403,15 +403,14 @@ func newID() string {
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
-// Access is what a method of the API needs from its caller's session (apps/server/src/auth/hook.ts).
+// Access describes the session requirements of an API method.
 type Access struct {
 	// Kind is "public", "session" or "owner" (unlocked); StepUp asks for a recent sign-in.
 	Kind   string
 	StepUp bool
 }
 
-// Decision is the answer of Decide. The API (DIW-958) maps each to the error code the
-// TypeScript server answers for it (its four access answers, by name).
+// Decision is the result of Decide. The API maps refusals to error codes.
 type Decision int
 
 // The access decisions.

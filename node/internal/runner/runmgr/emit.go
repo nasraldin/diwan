@@ -32,7 +32,7 @@ func (m *Manager) emit(box *outbox.Run, redactor *redact.Redactor, run *active, 
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return err
 	}
-	payload = scrub(payload, func(text string) string { return shorten(redactor.Text(text)) })
+	payload = redact.Value(payload, func(text string) string { return shorten(redactor.Text(text)) })
 	fields, _ := payload.(map[string]any)
 	if fields == nil {
 		fields = map[string]any{}
@@ -81,29 +81,6 @@ func shorten(text string) string {
 		return text
 	}
 	return string([]rune(text)[:textMax-1]) + "…"
-}
-
-func scrub(value any, edit func(string) string) any {
-	switch item := value.(type) {
-	case string:
-		return edit(item)
-	case []any:
-		for i := range item {
-			item[i] = scrub(item[i], edit)
-		}
-		return item
-	case map[string]any:
-		for key, child := range item {
-			if child == nil {
-				delete(item, key)
-				continue
-			}
-			item[key] = scrub(child, edit)
-		}
-		return item
-	default:
-		return value
-	}
 }
 
 // runLog is one run's log file. A write error fails that run, not the runner.

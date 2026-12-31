@@ -49,6 +49,8 @@ type WorktreeSpec struct {
 	// Folder is a local project folder (an absolute path) used as the main clone; empty for the
 	// project's clone in the home folder.
 	Folder string
+	// ApprovedFolder pins the local directory selected by the authorizer.
+	ApprovedFolder os.FileInfo
 	// NewBranch refuses a branch that exists, so a run never picks up another run's work.
 	NewBranch bool
 }
@@ -95,6 +97,12 @@ func (f *Folder) PrepareWorktree(ctx context.Context, spec WorktreeSpec) (*Workt
 		var err error
 		if mainClone, err = f.localFolder(spec.Folder); err != nil {
 			return nil, err
+		}
+		if spec.ApprovedFolder != nil {
+			current, err := os.Stat(mainClone)
+			if err != nil || mainClone != spec.Folder || !os.SameFile(spec.ApprovedFolder, current) {
+				return nil, &git.WorktreeError{Message: "the authorized project directory changed"}
+			}
 		}
 		missing = spec.Folder + " is not the top folder of a git repository"
 	}

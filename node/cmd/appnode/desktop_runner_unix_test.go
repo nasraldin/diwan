@@ -73,7 +73,7 @@ func installedRunnerFixture(t *testing.T) (*service.Installation, *home.Folder, 
 			t.Fatal(err)
 		}
 	}
-	cfg := service.Config{Data: in.Paths.Data, Local: local.Default(in.Paths.Data).String(), Listen: "127.0.0.1:4310"}
+	cfg := service.Config{DesktopVersion: service.DesktopVersion, Data: in.Paths.Data, Local: local.Default(in.Paths.Data).String(), Listen: "127.0.0.1:4310"}
 	raw, err := json.Marshal(cfg)
 	if err != nil {
 		t.Fatal(err)

@@ -3,10 +3,16 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
+
+	"node/internal/local"
+	"node/internal/supervisor/service"
 )
 
 func TestVersionPrintsTheBuildVersion(t *testing.T) {
@@ -23,7 +29,8 @@ func TestVersionPrintsTheBuildVersion(t *testing.T) {
 }
 
 func TestAnythingElsePrintsUsageAndFails(t *testing.T) {
-	for _, args := range [][]string{nil, {"run"}, {"version", "extra"}, {"install", "--bogus"}, {"upgrade"}, {"status", "x"},
+	for _, args := range [][]string{nil, {"run"}, {"version", "extra"}, {"install", "--bogus"},
+		{"configure-desktop", "--bundle", "unused"}, {"configure-desktop", "--desktop-user-sid", "unused"}, {"upgrade"}, {"status", "x"},
 		{"runner"}, {"runner", "bogus"}, {"runner", "enroll"}, {"runner", "enroll", "--server", "http://127.0.0.1:1"},
 		{"runner", "enroll", "--server", "http://127.0.0.1:1", "--token", "x", "--key-store", "vault"},
 		{"runner", "start", "--log-level", "loud"}, {"runner", "start", "--max-concurrency", "-1"}, {"runner", "start", "extra"},
@@ -132,4 +139,55 @@ func TestPublicErrorPrefix(t *testing.T) {
 			t.Errorf("%s: exit %d: %s", cmd, code, errOut.String())
 		}
 	}
+}
+
+func TestServeRefusesRetiredOrConflictingInstallBeforePreparingData(t *testing.T) {
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
+	in, err := service.Here()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := in.Paths
+	if err := os.MkdirAll(p.Program, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	previous := filepath.Join(t.TempDir(), "node.json")
+	cfg := service.Config{DesktopVersion: 1, Data: p.Data, Local: local.Default(p.Data).String()}
+	write := func(path string) {
+		t.Helper()
+		raw, err := json.Marshal(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, raw, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(args ...string) {
+		t.Helper()
+		var stderr bytes.Buffer
+		if code := run(args, io.Discard, &stderr); code != 1 || !strings.Contains(stderr.String(), "previous beta") {
+			t.Fatalf("%v did not refuse the previous beta: %d, %s", args, code, stderr.String())
+		}
+		if _, err := os.Stat(p.Data); !errors.Is(err, os.ErrNotExist) {
+			t.Fatal("serve touched the data folder")
+		}
+	}
+	write(previous)
+	check("serve", "--config", previous)
+	cfg.DesktopVersion = service.DesktopVersion
+	write(p.ConfigFile())
+	write(previous)
+	helper := "appnode"
+	if runtime.GOOS == "windows" {
+		helper += ".exe"
+	}
+	if err := os.WriteFile(filepath.Join(p.Program, helper), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	check("serve")
+	check("serve", "--config", p.ConfigFile())
+	check("serve", "--config", previous)
+	check("system.get-health", "--json")
+	check("mcp")
 }

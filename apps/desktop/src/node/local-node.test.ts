@@ -27,6 +27,7 @@ if (cmd === "status") {
 if (cmd === "install") {
   process.stdout.write(JSON.stringify({
     service: "running",
+    desktopVersion: 2,
     local: "/tmp/diwan-test.sock",
     listen: "127.0.0.1:4317",
     answers: true,
@@ -118,6 +119,7 @@ if (cmd === "status") {
   } else {
     process.stdout.write(JSON.stringify({
       service: "running",
+      desktopVersion: 2,
       local: "/tmp/diwan-late.sock",
       listen: "127.0.0.1:4318",
       answers: true,
@@ -155,7 +157,7 @@ describe.skipIf(!onUnix)("reusing an installed node", () => {
   const healthy = {
     service: "running",
     answers: true,
-    desktopVersion: 1,
+    desktopVersion: 2,
     rpId: "localhost",
     origins: ["https://localhost"],
     listen: "127.0.0.1:4317",
@@ -215,9 +217,31 @@ if (cmd === "status") {
     expect(phases).toEqual(["starting", "ready"]);
   });
 
+  it.each([undefined, 0, 1, 3])(
+    "refuses service configuration version %s without starting or rewriting it",
+    async (desktopVersion) => {
+      const { node, commands } = await installed(JSON.stringify({ ...healthy, desktopVersion }));
+      await node.start();
+      expect(await commands()).toBe("status\n");
+      expect(node.status().error?.code).toBe("install_blocked");
+      expect(node.socketPath()).toBeNull();
+      expect(node.serverUrl()).toBeNull();
+    },
+  );
+
+  it("rechecks the version before publishing a newly started endpoint", async () => {
+    const { node, commands } = await installed(
+      JSON.stringify({ ...healthy, service: "stopped", answers: false }),
+      JSON.stringify({ ...healthy, desktopVersion: 1 }),
+    );
+    await node.start();
+    expect(await commands()).toBe("status\nstart\n");
+    expect(node.status().error?.code).toBe("install_blocked");
+    expect(node.socketPath()).toBeNull();
+  });
+
   it.each([
     { status: { ...healthy, answers: false, service: "stopped" }, command: "start" },
-    { status: { ...healthy, desktopVersion: 0, listen: "" }, command: "configure-desktop" },
     { status: { ...healthy, origins: [] }, command: "configure-desktop" },
     { status: { ...healthy, origins: undefined }, command: "configure-desktop" },
     { status: { ...healthy, listen: "" }, command: "configure-desktop" },
@@ -349,6 +373,7 @@ if (cmd === "status") {
   it.each([
     "",
     "unavailable",
+    '{"service":"","answers":false}',
     "warning {bad response}",
     "warning {",
     "[]",

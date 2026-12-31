@@ -154,6 +154,9 @@ type RunSpec struct {
 	NewBranch         *bool       `json:"newBranch,omitempty"`
 }
 
+// PendingCommand finishes a command after the receiver has registered it in wire order.
+type PendingCommand func() (*RunnerCommandError, error)
+
 // RunnerCommandError is why a runner could not carry out a command.
 type RunnerCommandError struct {
 	Code    string `json:"code"`

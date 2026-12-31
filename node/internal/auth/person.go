@@ -39,8 +39,7 @@ func person(ctx context.Context, x Executor, userID, lock string) (Person, error
 	return p, err
 }
 
-// AsCaller runs work in one transaction once the caller is re-checked under the locks it commits
-// with, as every write of the TypeScript server does (apps/server/src/auth/transaction.ts): the
+// AsCaller rechecks the caller under locks held until the transaction commits. The
 // session must still carry the request's access token and be unlocked, and the person must still
 // be in the installation. work gets the person, read under those locks, so a role lowered while
 // the request waited is the role it sees.

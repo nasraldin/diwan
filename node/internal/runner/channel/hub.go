@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"buf.build/go/protovalidate"
 	"github.com/google/uuid"
 	"golang.org/x/net/websocket"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -808,14 +809,37 @@ func parseRunEventsPayload(msg RunEventsMessage) ([]*domainv1.RunEvent, error) {
 		if i > 0 && *e.Seq != int64(batch[i-1].GetSeq())+1 {
 			return nil, errors.New("noncontiguous run event batch")
 		}
-		if e.Type == "usage" && e.Payload.GetFields()["costUsd"] == nil {
-			return nil, errors.New("missing usage price")
+		if e.Type == "usage" && !validUsage(e.Payload) {
+			return nil, errors.New("invalid usage payload")
 		}
 		batch[i] = &domainv1.RunEvent{
 			RunId: e.RunID, Seq: float64(*e.Seq), At: e.At, Type: e.Type, Payload: e.Payload,
 		}
 	}
 	return batch, nil
+}
+
+// The outer RunEvent stores a Struct. Validate the usage variant before the
+// projection can interpret missing or mistyped numbers as zero. Protobuf JSON
+// also accepts quoted numbers, which are strings in a Struct.
+func validUsage(payload *structpb.Struct) bool {
+	fields := payload.GetFields()
+	for _, key := range []string{"inputTokens", "outputTokens", "cacheTokens"} {
+		if _, ok := fields[key].GetKind().(*structpb.Value_NumberValue); !ok {
+			return false
+		}
+	}
+	if _, ok := fields["exact"].GetKind().(*structpb.Value_BoolValue); !ok {
+		return false
+	}
+	switch fields["costUsd"].GetKind().(type) {
+	case *structpb.Value_NullValue, *structpb.Value_NumberValue:
+	default:
+		return false
+	}
+	var usage domainv1.RunUsageDelta
+	raw, err := payload.MarshalJSON()
+	return err == nil && schema.UnmarshalJSON(raw, &usage) == nil && protovalidate.Validate(&usage) == nil
 }
 
 // RunOwner holds the assignment lock until the projection, log and terminal

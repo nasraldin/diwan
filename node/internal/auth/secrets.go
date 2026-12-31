@@ -13,7 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// SecretKeyBytes is the length of the node's secret key (apps/server/src/config.ts).
+// SecretKeyBytes is the length of the node's secret key.
 const SecretKeyBytes = 32
 
 // The purposes a stored secret may have; part of its additional data, so a value cannot be moved
@@ -24,9 +24,7 @@ const (
 	PurposeCodeHost    = "code_host"
 )
 
-// aadPrefix starts every secret's additional data. It is the byte string the TypeScript server
-// wrote its secrets with (apps/server/src/auth/secrets.ts): changing it would make every secret
-// already stored unreadable, so it is kept as it is.
+// aadPrefix starts every secret's additional data. Changing it makes stored secrets unreadable.
 const aadPrefix = "diwan:"
 
 const nonceBytes = 12
@@ -35,9 +33,8 @@ const nonceBytes = 12
 var ErrSecretUnreadable = errors.New("auth: secret unreadable")
 
 // Secrets are values the node must read back (TOTP secrets, code host tokens), encrypted at rest
-// with AES-256-GCM under the node's secret key (docs/14 §3), as the TypeScript server stores
-// them: a random 12-byte nonce per value, the 16-byte tag appended to the ciphertext, and the
-// additional data `diwan:<purpose>:<id>`.
+// with AES-256-GCM under the node's secret key (docs/14 §3). Each value has a random 12-byte
+// nonce, a 16-byte tag appended to the ciphertext and additional data `diwan:<purpose>:<id>`.
 type Secrets struct {
 	// KeyID is the first 16 hex characters of SHA-256(key): which key a row was written with.
 	KeyID string

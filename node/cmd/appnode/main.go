@@ -164,10 +164,13 @@ func configureDesktopCommand(ctx context.Context, args []string, stdout io.Write
 
 func desktopInstall(ctx context.Context, command string, args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet(command, flag.ContinueOnError)
-	bundle := fs.String("bundle", "", "folder of archives for a machine with no network")
-	port := fs.Int("port", 0, "optional API port on 127.0.0.1; 0 means local socket only")
-	rpID := fs.String("rp-id", "", "WebAuthn relying party id (a host name)")
-	sid := fs.String("desktop-user-sid", "", "installing desktop user on Windows")
+	var opts service.InstallOptions
+	if command == "install" {
+		fs.StringVar(&opts.Bundle, "bundle", "", "folder of archives for a machine with no network")
+		fs.StringVar(&opts.DesktopUserSID, "desktop-user-sid", "", "installing desktop user on Windows")
+	}
+	fs.IntVar(&opts.Port, "port", 0, "API port on 127.0.0.1 (install defaults to local socket only)")
+	fs.StringVar(&opts.RPID, "rp-id", "", "WebAuthn relying party id (a host name)")
 	var origins originList
 	fs.Var(&origins, "origin", "WebAuthn origin (repeat for each)")
 	if _, err := parse(fs, args, 0); err != nil {
@@ -181,9 +184,8 @@ func desktopInstall(ctx context.Context, command string, args []string, stdout i
 	if command == configureDesktop {
 		action = in.ConfigureDesktop
 	}
-	h, err := action(ctx, service.InstallOptions{
-		DesktopUserSID: *sid, Bundle: *bundle, Port: *port, RPID: *rpID, Origins: origins,
-	})
+	opts.Origins = origins
+	h, err := action(ctx, opts)
 	if perr := printJSON(stdout, h); perr != nil && err == nil {
 		err = perr
 	}

@@ -26,6 +26,10 @@ One binary; a machine enables the roles it needs.
 
 On macOS and Linux the user service supervises the enrolled local runner. On Windows the node runs under its service account and the runner starts in the owner’s session through a limited, interactive scheduled task. Its signing key is protected with the owner’s Windows DPAPI credentials.
 
+The desktop, CLI method commands, MCP and the health probe use the local socket or named pipe by default. A TCP listener alone cannot establish service health.
+
+A fresh installation writes `desktopVersion: 2` even when only the local socket is enabled. The service, CLI and desktop require that version. An older or unversioned configuration requires a clean installation. A newer one requires its matching program. Never edit the version by hand.
+
 The desktop uses `configure-desktop` to add a missing loopback listener and passkey settings to a current `diwan-node` installation. It preserves the data and node identity and refuses incompatible relying-party settings. The owner chooses the runner home in Start a run. The desktop sends the one-use enrollment token to `diwan runner attach` over standard input. The runner connects to the node over its local socket or named pipe.
 
 ### Local runner authorization
@@ -33,6 +37,8 @@ The desktop uses `configure-desktop` to add a missing loopback listener and pass
 Enrollment establishes the machine identity. Each run attempt also requires approval on that machine, including after a pause or retry. Configure an owner-controlled executable with `diwan runner start --authorize-run <absolute-path>` or set `DIWAN_RUN_AUTHORIZER` in the runner’s environment. The managed runner reads the environment of its service or scheduled task. With no authorizer, the runner can register and connect but refuses work.
 
 The runner sends one JSON object on standard input containing `serverUrl`, `runnerId`, `runId`, `providerAccountId`, `adapter`, `workspace`, `project` and the resolved absolute `folder`. The executable must verify the local signed-in identity and provider entitlement, then authorize the requested scope. Exit zero only for an approved attempt. A nonzero result, timeout or missing executable denies the attempt. Keep the program outside project folders and under the machine owner’s control.
+
+The runner reserves the attempt before requesting consent so the owner can pause or stop it during the prompt. The authorization request names the canonical folder. The runner rejects a changed directory identity before worktree setup. Resuming a paused attempt requires fresh consent.
 
 ## Lifecycle
 

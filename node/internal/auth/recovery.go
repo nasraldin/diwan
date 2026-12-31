@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// Recovery codes as apps/server/src/auth/recovery-codes.ts makes them: ten distinct codes of
+// Each set contains ten distinct recovery codes of
 // ten Crockford base32 characters (50 bits), shown as XXXXX-XXXXX.
 const (
 	recoveryAlphabet  = "0123456789ABCDEFGHJKMNPQRSTVWXYZ" // Crockford: no I, L, O or U
@@ -17,8 +17,7 @@ const (
 	recoveryCodeChars = 10
 )
 
-// recoveryKeyInfo is the HKDF info the TypeScript server derived the recovery-code key with;
-// changing it would make every stored code unusable, so it is kept as it is.
+// recoveryKeyInfo is the HKDF context for stored recovery codes. Changing it invalidates them.
 const recoveryKeyInfo = "diwan:recovery-code"
 
 func newRecoveryCode() string {

@@ -40,11 +40,11 @@
 flowchart TD
     Owner["Owner or authorized substitute"] -.-> Mission["Versioned mission"]
     Mission -.-> Rules["Policy and cost checks"]
-    Signal["Durable events and timers"] -.-> Core["Rust dispatcher"]
+    Signal["Durable events and timers"] -.-> Core["Rust scheduler"]
     Core -.->|Judgment needed| AI["AI supervisor"]
     AI -.->|Propose a plan or repair| Rules
     Core -.->|Ready work| Rules
-    Rules -.->|Authorized and reserved| Lease["Fenced assignment"]
+    Rules -.->|Authorized and reserved| Lease["Scheduler commits fenced assignment"]
     Rules -.->|Needs a person| Inbox["Scoped approval"]
     Inbox -.->|New evidence| Signal
     Lease -.-> Runner["Runner rechecks authority"]
@@ -54,7 +54,7 @@ flowchart TD
 
 All diagrams on this page and in the linked controls, recovery and benchmark guides show planned behavior with dashed lines.
 
-The **hybrid supervisor** pairs an accountable human with an on-demand planner. The **Rust dispatcher** owns durable transitions, timers, queues, cancellation, retries, leases, accounting and audit. The **service supervisor** in [component lifecycle](lifecycle.md) manages processes. Keep these responsibilities separate. Heartbeats, idle time, queue scans and routine checks use zero model tokens. Invoke a model for an explicit judgment, then persist its proposal and adjudicate it. If the provider fails, keep authorized ready branches moving and route new judgments to an eligible fallback. Never reconstruct state from a conversation.
+The **hybrid supervisor** pairs an accountable human with an on-demand planner. The [Rust scheduler](review-ownership.md#record-writers) commits assignments and execution leases, manages queues and schedules retries. Project core commits plans and approvals. Runtime records attempts and checkpoints. The [ledger](controls.md#reserve-before-dispatch) reserves and settles costs. The **service supervisor** in [component lifecycle](lifecycle.md) manages processes. Keep these responsibilities separate. Heartbeats, idle time, queue scans and routine checks use zero model tokens. Invoke a model for an explicit judgment, then persist its proposal and adjudicate it. If the provider fails, keep authorized ready branches moving and route new judgments to an eligible fallback. Never reconstruct state from a conversation.
 
 ## Mission contract
 

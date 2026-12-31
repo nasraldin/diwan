@@ -44,8 +44,8 @@ type Handlers interface {
 	Hello(ctx context.Context) (*channel.HelloMessage, error)
 	// ActiveRuns are the run IDs going on this machine, for heartbeats.
 	ActiveRuns() []string
-	// Command carries out a server command; a nil error detail means it was done.
-	Command(ctx context.Context, command Command) (*channel.RunnerCommandError, error)
+	// Dispatch reserves starts in receive order. The returned work can block.
+	Dispatch(ctx context.Context, command Command) channel.PendingCommand
 	// Scan makes a fresh scan, for a scan request.
 	Scan(ctx context.Context) (*channel.ScanMessage, error)
 	// Refused is called when the server will never take this run's events: stop the run before
@@ -334,9 +334,10 @@ func (c *Connection) handle(s *session, data []byte) error {
 	case message.Kind == kindRunRefused:
 		return c.refused(s, message)
 	case message.isCommand():
-		// Commands can take a while (a worktree, a scan); they run beside the message loop, so
-		// acks and heartbeats keep flowing meanwhile.
-		go c.carryOut(s, message)
+		// Reserve before reading the next frame so Stop cannot overtake Start.
+		// A slow authorization, worktree or scan must not block the reader.
+		work := c.dispatch(s, message)
+		go c.carryOut(s, message, work)
 	}
 	return nil
 }
@@ -434,9 +435,8 @@ func (c *Connection) refused(s *session, message serverMessage) error {
 
 // carryOut runs a server command and sends its result. A command belongs to the runner, not to
 // the connection it arrived on: a dropped connection does not cancel it.
-func (c *Connection) carryOut(s *session, message serverMessage) {
-	var detail *channel.RunnerCommandError
-	err := c.answer(s, message, &detail)
+func (c *Connection) carryOut(s *session, message serverMessage, work channel.PendingCommand) {
+	detail, err := work()
 	if err != nil {
 		c.log.Error("a server command failed", "err", err, "kind", message.Kind)
 		detail = &channel.RunnerCommandError{Code: "runner_failed", Message: err.Error()}
@@ -444,19 +444,19 @@ func (c *Connection) carryOut(s *session, message serverMessage) {
 	_ = c.send(s, channel.CommandResultMessage{Kind: "command.result", CommandID: message.CommandID, Error: detail})
 }
 
-func (c *Connection) answer(s *session, message serverMessage, detail **channel.RunnerCommandError) error {
-	if message.Kind == kindScanRequest {
+func (c *Connection) dispatch(s *session, message serverMessage) channel.PendingCommand {
+	if message.Kind != kindScanRequest {
+		return c.opts.Handlers.Dispatch(c.ctx, message.command())
+	}
+	return func() (*channel.RunnerCommandError, error) {
 		scan, err := c.opts.Handlers.Scan(c.ctx)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		scan.Kind = "scan"
 		scan.Tools = orEmpty(scan.Tools)
-		return c.send(s, scan)
+		return nil, c.send(s, scan)
 	}
-	var err error
-	*detail, err = c.opts.Handlers.Command(c.ctx, message.command())
-	return err
 }
 
 // send writes one message, with every string in it redacted.

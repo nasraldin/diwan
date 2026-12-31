@@ -2,13 +2,34 @@
 import ts from "typescript";
 import { posix as path } from "node:path";
 
-export function references(file, source) {
-  if (file.endsWith(".css")) {
-    return Array.from(
-      source.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?:@import\s+|url\(\s*)["']([^"']+)["']/g),
-      (m) => m[1],
-    );
+// Advance once through comments and strings. An unterminated comment consumes
+// the rest of the file, even if it contains more opening delimiters.
+function cssReferences(source) {
+  const refs = [];
+  const token = /\/\*|(?:@import\s+|url\(\s*)?["']/gi;
+  let match;
+  while ((match = token.exec(source)) !== null) {
+    const start = token.lastIndex;
+    if (match[0] === "/*") {
+      const end = source.indexOf("*/", start);
+      if (end < 0) break;
+      token.lastIndex = end + 2;
+      continue;
+    }
+    const quote = match[0].at(-1);
+    let end = start;
+    while (end < source.length && source[end] !== quote) {
+      end += source[end] === "\\" ? 2 : 1;
+    }
+    if (end >= source.length) break;
+    if (match[0].length > 1 && end > start) refs.push(source.slice(start, end));
+    token.lastIndex = end + 1;
   }
+  return refs;
+}
+
+export function references(file, source) {
+  if (file.endsWith(".css")) return cssReferences(source);
   const refs = [];
   function visit(node) {
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier)

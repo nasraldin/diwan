@@ -37,7 +37,7 @@ func attachRunner(ctx context.Context, args []string, stdin io.Reader) error {
 	if err != nil {
 		return err
 	}
-	cfg, err := service.ReadConfig(in.Paths.ConfigFile())
+	cfg, err := in.Paths.StartupConfig("")
 	if err != nil {
 		return err
 	}
@@ -106,7 +106,13 @@ func watchDesktopRunner(ctx context.Context, cfg service.Config, log *slog.Logge
 }
 
 func desktopDial(cfg service.Config) wsclient.DialContext {
-	return func(ctx context.Context, _, _ string) (net.Conn, error) { return local.Dial(ctx, cfg.LocalEndpoint()) }
+	endpoint, err := local.Parse(cfg.Local)
+	return func(ctx context.Context, _, _ string) (net.Conn, error) {
+		if err != nil {
+			return nil, err
+		}
+		return local.Dial(ctx, endpoint)
+	}
 }
 
 func readRunnerHome(data string) ([]byte, error) {

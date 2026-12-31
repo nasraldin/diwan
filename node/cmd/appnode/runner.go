@@ -98,7 +98,7 @@ func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 		if err != nil {
 			return err
 		}
-		cfg, err := service.ReadConfig(in.Paths.ConfigFile())
+		cfg, err := in.Paths.StartupConfig("")
 		if err != nil {
 			return err
 		}

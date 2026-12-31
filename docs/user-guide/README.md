@@ -27,6 +27,8 @@ In this build, `help`, `-h` and `--help` show all commands. `version`, `-v` and 
 
 To connect another computer, open **Add a machine** on the server workspace. Run the one-time `diwan runner enroll` command it supplies on that computer. Keep the token private and request a fresh code if it expires. Do not paste it into issues or shared logs.
 
+API commands and MCP connect to the installed node through its local socket or Windows named pipe. Use `--addr` to select a network server explicitly.
+
 To run tasks, start the runner with `diwan runner start --authorize-run <absolute-path>` using a [local authorization program](../platform/node-service.md#local-runner-authorization) you control. Enrollment alone allows a connection. Each attempt requires local approval for the selected account and project folder.
 
 ### Build the CLI from source

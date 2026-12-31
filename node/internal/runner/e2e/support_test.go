@@ -201,22 +201,24 @@ func (a *agent) ActiveRuns() []string {
 	return append([]string{}, a.active...)
 }
 
-func (a *agent) Start(_ context.Context, s *channel.RunSpec) (*channel.RunnerCommandError, error) {
-	run, err := a.box.Create(s.RunID, s.Project)
-	if err != nil {
-		return nil, err
+func (a *agent) ReserveStart(_ context.Context, s *channel.RunSpec) channel.PendingCommand {
+	return func() (*channel.RunnerCommandError, error) {
+		run, err := a.box.Create(s.RunID, s.Project)
+		if err != nil {
+			return nil, err
+		}
+		if err := run.Append(event(s.RunID, 0, "started", map[string]any{"adapter": "scripted", "adapterVersion": "1.0.0"})); err != nil {
+			return nil, err
+		}
+		done := make(chan struct{})
+		a.mu.Lock()
+		a.active = append(a.active, s.RunID)
+		a.settled[s.RunID] = done
+		a.mu.Unlock()
+		a.wg.Add(1)
+		go a.play(run, s.RunID, done)
+		return nil, nil
 	}
-	if err := run.Append(event(s.RunID, 0, "started", map[string]any{"adapter": "scripted", "adapterVersion": "1.0.0"})); err != nil {
-		return nil, err
-	}
-	done := make(chan struct{})
-	a.mu.Lock()
-	a.active = append(a.active, s.RunID)
-	a.settled[s.RunID] = done
-	a.mu.Unlock()
-	a.wg.Add(1)
-	go a.play(run, s.RunID, done)
-	return nil, nil
 }
 
 // play is the agent's work: its events, then the end of the run.

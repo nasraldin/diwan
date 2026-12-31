@@ -10,9 +10,8 @@ import (
 	"golang.org/x/text/unicode/norm"
 )
 
-// breachedList is apps/server/data/breached-passwords.sha256.txt, the same file (a test keeps
-// the copies equal while the TypeScript server exists): uppercase SHA-256 of the NCSC list's
-// passwords of 12 code points or more. The check is local; nothing is sent anywhere.
+// breachedList contains uppercase SHA-256 digests of the NCSC entries with at least
+// 12 code points after NFC normalisation. All lookups stay local.
 //
 //go:embed data/breached-passwords.sha256.txt
 var breachedList string

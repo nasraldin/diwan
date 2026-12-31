@@ -61,10 +61,14 @@ func exeName(name string) string {
 	return name
 }
 
+// DesktopVersion is the only supported service configuration. Version 1 belongs
+// to the previous beta's service, data folder and credentials.
+const DesktopVersion = 2
+
 // Config is what `serve` reads: where the data is, the local socket or named pipe, and an
 // optional TCP listen on 127.0.0.1.
 type Config struct {
-	DesktopVersion int    `json:"desktopVersion,omitempty"`
+	DesktopVersion int    `json:"desktopVersion"`
 	Data           string `json:"data"`
 	Local          string `json:"local"`
 	// Listen is an optional 127.0.0.1:<port> for a network port the user chose; empty means none.
@@ -94,6 +98,12 @@ func ReadConfig(path string) (Config, error) {
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return Config{}, fmt.Errorf("service: %s: %w", path, err)
 	}
+	switch {
+	case c.DesktopVersion < DesktopVersion:
+		return Config{}, errPreviousInstall
+	case c.DesktopVersion > DesktopVersion:
+		return Config{}, errNewerConfig
+	}
 	if c.Data == "" {
 		return Config{}, fmt.Errorf("service: %s lacks data", path)
 	}
@@ -107,15 +117,6 @@ func ReadConfig(path string) (Config, error) {
 		}
 	}
 	return c, nil
-}
-
-// LocalEndpoint is the parsed local socket or named pipe.
-func (c Config) LocalEndpoint() local.Endpoint {
-	e, err := local.Parse(c.Local)
-	if err != nil {
-		return local.Default(c.Data)
-	}
-	return e
 }
 
 func writeConfig(path string, c Config) error {

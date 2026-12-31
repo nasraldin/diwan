@@ -46,10 +46,10 @@ The scheduler intersects installation role, tenant, project, delegator, agent, t
 
 ## Who manages work
 
-Preserve [installation roles](../adr/0032-member-roles.md). Assign supervisors per team, project or workflow with a recorded substitute. Human supervision supports direct assignment and intervention. AI supervision proposes decisions within policy. Use the [hybrid supervisor](supervision.md) by default with Balanced automation. Explicit Autopilot still enforces every mandatory restriction. A portfolio lead can delegate to engineering, QA and operations leads. Children inherit ceilings, deadlines and escalation paths. Reject cycles and reserve shared cost before fan-out.
+Preserve [installation roles](../adr/0032-member-roles.md). Assign supervisors per team, project or workflow with a recorded substitute. Humans can select the assignee and intervene. AI supervisors propose decisions within policy. Both submit changes through the [same record writers](review-ownership.md#record-writers). Use the [hybrid supervisor](supervision.md) by default with Balanced automation. Explicit Autopilot still enforces every mandatory restriction. A portfolio lead can delegate to engineering, QA and operations leads. Children inherit ceilings, deadlines and escalation paths. Reject cycles and reserve shared cost before fan-out.
 
 1. Turn the request into acceptance criteria, a dependency DAG, owners, milestones and evidence requirements. Expose ambiguity early. Keep independent branches runnable.
-2. Match [eligible capacity](runtime.md), reserve budget and issue a lease. Present a board, task timeline, live output, projected cost and an explanation of the choice.
+2. The scheduler matches [eligible capacity](runtime.md), verifies the budget reservation and commits the assignment and lease. Present a board, task timeline, live output, projected cost and an explanation of the choice.
 3. Track progress and blockers. Allow authorized pause, cancel, redirect, reassignment, manual takeover and return to automation through the same fenced protocol.
 4. Collect commits, artifacts, tests and independent review. Reopen failed criteria. A completion claim alone never passes a gate. Report unresolved work and actual consumption.
 

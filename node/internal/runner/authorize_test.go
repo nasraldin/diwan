@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"node/internal/runner/channel"
-	"node/internal/runner/connection"
 	"node/internal/runner/home"
 )
 
@@ -17,22 +16,20 @@ func TestDeviceAuthorizationIsNeverCached(t *testing.T) {
 	machine := &home.Machine{RunnerID: "runner", ServerURL: "https://node.invalid"}
 	ctx := t.Context()
 	for _, path := range []string{"", "relative", folder + "/missing"} {
-		if localAuthorization(path, machine)(ctx, spec) == nil {
+		if _, err := localAuthorization(path, machine).Check(ctx, &spec); err == nil {
 			t.Fatal("unavailable authorizer permitted dispatch")
 		}
 	}
-	d := &Daemon{Machine: machine}
-	h := handlers{d: d}
+	var authorize Authorizer
 	attempt := func() {
 		t.Helper()
-		refusal, err := h.Command(ctx, connection.Command{Kind: connection.KindRunStart, Spec: &spec})
-		if err != nil || refusal == nil || refusal.Code != "authorization_required" {
-			t.Fatalf("unexpected authorization: %v, %v", refusal, err)
+		if _, err := authorize.Check(ctx, &spec); err == nil {
+			t.Fatal("unexpected authorization")
 		}
 	}
 	attempt()
 	checked := 0
-	d.opts.AuthorizeRun = func(_ context.Context, s channel.RunSpec) error {
+	authorize = func(_ context.Context, s channel.RunSpec) error {
 		checked++
 		if s.ProviderAccountID != spec.ProviderAccountID || s.Workspace != spec.Workspace {
 			t.Fatal("different identity presented to device")

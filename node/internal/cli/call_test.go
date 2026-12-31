@@ -78,7 +78,7 @@ func TestMethodCommandJSONRoundTrip(t *testing.T) {
 
 	var stdout, stderr strings.Builder
 	code := Run(t.Context(), []string{"system.get-health", "--json", "--addr", ts.URL}, Env{
-		Stdout: &stdout, Stderr: &stderr, BaseURL: ts.URL,
+		Stdout: &stdout, Stderr: &stderr,
 	})
 	if code != 0 {
 		t.Fatalf("exit %d stderr %q", code, stderr.String())
@@ -145,7 +145,7 @@ func TestSignInWithRecoveryCodeWorksWithoutABrowser(t *testing.T) {
 
 func TestMethodCommandRequiresJSONFlag(t *testing.T) {
 	var stdout, stderr strings.Builder
-	code := Run(t.Context(), []string{"system.get-health"}, Env{Stdout: &stdout, Stderr: &stderr, BaseURL: "http://127.0.0.1:1"})
+	code := Run(t.Context(), []string{"system.get-health"}, Env{Stdout: &stdout, Stderr: &stderr})
 	if code != 2 || !strings.Contains(stderr.String(), "--json") {
 		t.Fatalf("code %d stderr %q", code, stderr.String())
 	}

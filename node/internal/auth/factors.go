@@ -34,8 +34,8 @@ func (e *AccessDenied) Error() string { return "auth: access denied" }
 // Caller is the authenticated session a request came with (Sessions.Authenticate).
 type Caller struct{ Session *Session }
 
-// What the methods need (packages/contracts/src/api/auth.ts): unlock takes any live session,
-// locked included; the rest an unlocked one that signed in or unlocked in the last 10 minutes.
+// Unlock accepts a live session even if locked. Other changes require an unlocked
+// session with a sign-in or unlock in the last 10 minutes.
 var (
 	unlockAccess = Access{Kind: "session"}
 	stepUpAccess = Access{Kind: "owner", StepUp: true}
@@ -49,12 +49,11 @@ type SecurityChanged struct {
 	Passkeys       []Passkey
 }
 
-// withCaller re-checks the caller under the locks held until a credential change commits (as
-// apps/server/src/auth/transaction.ts does): the person's credentials row first, then the
-// person, then the session; the session must still carry the access token the request came
-// with, and Decide must let it in with access. A token rotated, a sign-out, a revoke, an expiry,
-// an idle lock or a step-up that ran out while the request waited all fail closed. work gets the
-// person and their credentials.
+// withCaller rechecks the caller under locks held until the credential change commits.
+// Lock the credentials row first, then the person, then the session. The session must
+// still carry the request's access token and Decide must grant access. Token rotation,
+// sign-out, revocation, expiry, idle lock or a lapsed step-up while waiting all fail
+// closed. work receives the person and their credentials.
 func withCaller[T any](ctx context.Context, s *Service, c Caller, access Access, work func(tx Executor, userID string, creds attemptTable) (T, error)) (T, error) {
 	var zero T
 	if c.Session == nil {

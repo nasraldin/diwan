@@ -2,6 +2,7 @@ package runmgr
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"node/internal/adapters"
@@ -19,6 +20,14 @@ func (m *Manager) prepare(res *reservation, adapter adapters.Adapter) (*channel.
 	if m.outbox.Ended(spec.RunID) {
 		return refusal("invalid_run", fmt.Sprintf("Run %s already ended on this machine", spec.RunID)), nil
 	}
+	identity, err := m.authorize.Check(res.ctx, spec)
+	if stopped(res) {
+		return refusal("invalid_run", stoppedEarly), nil
+	}
+	if err != nil {
+		return refusal("authorization_required", "The machine did not authorize this account for this run."), nil
+	}
+	res.folder = identity
 	if refusal, err := m.requireGit(res); refusal != nil || err != nil {
 		return refusal, err
 	}
@@ -72,7 +81,7 @@ func (m *Manager) prepareTree(res *reservation) (*home.Worktree, string, *channe
 	spec := res.spec
 	tree, err := m.home.PrepareWorktree(res.ctx, home.WorktreeSpec{
 		Workspace: spec.Workspace, Project: spec.Project, TaskKey: spec.TaskKey, Slug: spec.Slug,
-		BaseBranch: spec.BaseBranch, Folder: folderOf(spec), NewBranch: spec.NewBranch != nil && *spec.NewBranch,
+		BaseBranch: spec.BaseBranch, Folder: folderOf(spec), ApprovedFolder: res.folder, NewBranch: spec.NewBranch != nil && *spec.NewBranch,
 	})
 	if stopped(res) {
 		return nil, "", refusal("invalid_run", stoppedEarly), nil
@@ -95,6 +104,12 @@ func (m *Manager) prepareTree(res *reservation) (*home.Worktree, string, *channe
 
 func (m *Manager) startAgent(res *reservation, adapter adapters.Adapter, env map[string]string, values []string, tree *home.Worktree, baseline string) (*channel.RunnerCommandError, error) {
 	spec := res.spec
+	if res.folder != nil {
+		current, err := os.Stat(tree.MainClone)
+		if err != nil || !os.SameFile(res.folder, current) {
+			return refusal("authorization_required", "The authorized project directory changed."), nil
+		}
+	}
 	box, err := m.outbox.Create(spec.RunID, spec.Project)
 	if err != nil {
 		return nil, err
@@ -129,6 +144,7 @@ func (m *Manager) startAgent(res *reservation, adapter adapters.Adapter, env map
 	m.mu.Unlock()
 	go func() {
 		defer close(run.done)
+		defer run.cancel()
 		m.execute(run, stream)
 	}()
 	m.log.Info("run started", "runId", spec.RunID, "taskKey", spec.TaskKey, "adapter", adapter.ID())

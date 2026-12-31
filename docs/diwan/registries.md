@@ -47,8 +47,8 @@ These 1,056 views (36 memory, 48 agent, 48 supervisor, 60 security, 48 resource,
 |---|---|---|
 | S01–06 | Supervisor assignments reference A01 and A04. Resolve delegation through A38 and the leadership epoch at the scheduler | Neither substitution nor delegation increases authority |
 | S07–12 | Project authority owns [mission and plan revisions](supervision.md). Planning strategies are pinned descriptors | Reject stale diffs and cyclic dependency edges |
-| S13–18 | Dispatcher queues reference tasks, A19 requirements and A31–36 capacity | An ineligible candidate cannot win a score tie |
-| S19–24 | [Decision journal](controls.md) references A37, A39 and A41 for permission, autonomy and approval policy | S24 records a scoped approval result. No new approval engine |
+| S13–18 | [Scheduler](review-ownership.md#record-writers) queues reference tasks, A19 requirements and A31–36 capacity | An ineligible candidate cannot win a score tie |
+| S19–24 | [Decision journal](controls.md) references A37, A39 and A41 for permission, autonomy and approval policy | S24 displays the scoped approval committed by [Project core](review-ownership.md#record-writers) |
 | S25–30 | [Incident history](continuity.md) references A29 and A16 for recovery and model fallback | Preserve task-level retry limits across substitutions |
 | S31–36 | Gate records reference the existing QA engine, immutable artifacts and independent identities | Reject stale evidence or a reviewer alias of the author |
 | S37–42 | One ledger owns reservations and usage. S39 references A17 for model prices and pinned infrastructure rates | Forecasts and optimizations cannot spend or mint funds |

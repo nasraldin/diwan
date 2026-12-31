@@ -4,7 +4,7 @@
 
 **31 December 2026 · DIW-1016 · [PR #177](https://github.com/nasraldin/diwan/pull/177)**
 
-[ADR-0062](docs/adr/0062-clean-cutover.md) revises R01, R05 and the cross-domain integration review. The [cutover register](docs/diwan/cutover.md) maps the 21 findings to owners, removals and proof. This revises existing decisions without adding a review ID.
+[ADR-0062](docs/adr/0062-clean-cutover.md) revises R01, R05 and the cross-domain integration review. The [cutover register](docs/diwan/cutover.md) maps the 21 findings to owners, removals and proof. The final review covers who commits assignments, service configuration, interruption during local approval, folder identity and replay of unpriced usage. These checks revise existing decisions without adding a review ID.
 
 | Inventory | Count | Meaning |
 |---|---:|---|

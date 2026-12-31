@@ -244,7 +244,7 @@
   "controlPlane.component.postgres": "قاعدة البيانات",
   "controlPlane.component.server": "خادم {brand}",
   "controlPlane.action.retry": "إعادة المحاولة",
-  "controlPlane.error.install_blocked": "قد توجد نسخة سابقة من {brand} على هذا الجهاز. أوقفها وتحقّق من نسخة احتياطية منفصلة للبيانات وبيانات الاعتماد قبل اتّباع دليل التثبيت من جديد.",
+  "controlPlane.error.install_blocked": "تحقّق من إصدار {brand} المثبّت. إذا كانت الإعدادات أحدث، فاستخدم إصدار التطبيق المطابق لها. إذا كان التثبيت أقدم، فأوقف الخدمة وتحقّق من نسخة احتياطية منفصلة للبيانات وبيانات الاعتماد قبل اتّباع دليل التثبيت من جديد.",
   "controlPlane.error.data_dir_locked": "{brand} يعمل بالفعل على جهاز ⁦Mac⁩ هذا بمجلد البيانات نفسه. انتقل إلى نافذته، أو أغلقه ثم أعد المحاولة.",
   "controlPlane.error.data_dir_unwritable": "يتعذّر على {brand} الكتابة في مجلد بياناته. تأكّد من وجود مساحة كافية على القرص، وأن المجلد ليس للقراءة فقط.",
   "controlPlane.error.binary_missing": "جزء من {brand} مفقود من التطبيق. أعد تثبيت {brand} ثم افتحه من جديد.",

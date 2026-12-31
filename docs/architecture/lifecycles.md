@@ -24,7 +24,8 @@ stateDiagram-v2
   waiting --> rate_limited: rate_limited event
   running --> paused: owner pause, runner stopping, outbox full, machine lost or removed
   waiting --> paused
-  starting --> paused
+  starting --> paused: pause during authorization or preparation
+  starting --> cancelled: stop before launch
   rate_limited --> paused: machine pauses it (reason rate_limited)
   running --> succeeded: finished
   running --> failed: finished
@@ -45,6 +46,8 @@ stateDiagram-v2
 | Progress (`started`, `activity`, `tool_call`, `command`, `file_changed`) moves `queued`, `starting` or `waiting` to `running` | `runs.Apply` |
 | `question` moves to `waiting` and `rate_limited` to `rate_limited`, unless the run is ended or paused | `runs.Apply` |
 | `paused` sets the reason (`requested`, `runner_stopping`, `outbox_full`, `rate_limited`, `machine_lost`, `machine_revoked`) and marks the machine done; the machine's reason replaces a server-side `machine_lost` | `runs.Apply`, `node/internal/runs/reconcile.go` |
+| If a Pause or Stop misses the runner before its first event, the server returns `runner_unavailable`. Keep tracking the same run. A missing reply cannot confirm cancellation. | `runs.Service` |
+| Resume reuses a branch only after a recorded start or checkpoint in that handoff chain. Earlier refusals and pauses require a fresh branch and the original prompt. | `runs.Service.Resume` |
 | `finished` records the outcome of an active run. Owner Stop cancels an active run, and a concurrent Pause or Stop preserves a recorded outcome and the runner's confirmation that it saved its checkpoint | `runs.Apply`, `runs.Service` |
 | Identical redelivery is idempotent. Reject conflicting replay and withhold ACK after any sequence gap. | Runner channel and outbox |
 | Outbox writes sync file contents on every platform. Windows uses NTFS journaling for directory changes | `node/internal/runner/outbox` |

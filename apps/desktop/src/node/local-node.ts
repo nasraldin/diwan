@@ -140,7 +140,7 @@ export class LocalNode {
   }
 
   private async bringUp(): Promise<void> {
-    this.failWith(null);
+    this.clearEndpoints(null);
     this.setProgress("checking", 12);
     this.setPhase("starting");
     try {
@@ -151,7 +151,7 @@ export class LocalNode {
     }
     const deadline = Date.now() + BRING_UP_MS;
     let result = await this.run(["status"], STATUS_MS);
-    if (result.health === null) {
+    if (!result.health?.service) {
       this.fail("start_failed", detailOf(result, "Local node status did not answer"));
       return;
     }
@@ -166,7 +166,7 @@ export class LocalNode {
       result = await this.waitUntilReady(deadline, result);
     }
     const health = result.health;
-    if (health?.service === "install_blocked") {
+    if (installBlocked(health)) {
       this.fail("install_blocked", detailOf(result, "clean installation required"));
       return;
     }
@@ -186,7 +186,7 @@ export class LocalNode {
     result: CommandResult,
     deadline: number,
   ): Promise<CommandResult | null> {
-    if (health.service === "install_blocked") {
+    if (installBlocked(health)) {
       this.fail("install_blocked", detailOf(result, "clean installation required"));
       return null;
     }
@@ -206,7 +206,6 @@ export class LocalNode {
 
   private needsDesktopConfiguration(health: Health): boolean {
     return (
-      health.desktopVersion !== 1 ||
       health.rpId !== this.options.rpId ||
       !this.options.origins.every((origin) => health.origins?.includes(origin)) ||
       !health.listen
@@ -253,7 +252,7 @@ export class LocalNode {
     let result = previous;
     let notInstalled = 0;
     while (!isReady(result.health) && Date.now() < deadline) {
-      if (result.health?.service === "install_blocked") return result;
+      if (installBlocked(result.health)) return result;
       await sleep(1_000);
       result = await this.run(["status"], Math.min(STATUS_MS, remainingMs(deadline)));
       if (result.health?.service === "running") {
@@ -274,16 +273,14 @@ export class LocalNode {
   private fail(code: ControlPlaneErrorCode, detail: string): void {
     this.logger.error({ code, detail }, "the node did not start");
     this.progress = undefined;
-    this.failWith(controlPlaneError(code, "server"));
+    this.clearEndpoints(controlPlaneError(code, "server"));
     this.setPhase("failed");
   }
 
-  private failWith(error: ControlPlaneError | null): void {
+  private clearEndpoints(error: ControlPlaneError | null): void {
     this.error = error;
-    if (error !== null) {
-      this.url = null;
-      this.socket = null;
-    }
+    this.url = null;
+    this.socket = null;
   }
 
   private setProgress(stage: ControlPlaneStage, percent: number): void {
@@ -369,8 +366,22 @@ export class LocalNode {
   }
 }
 
+// The service and the desktop must change configuration versions together.
+// Install may briefly return empty Health while the OS registers the service.
+function installBlocked(health: Health | null): boolean {
+  if (!health) return false;
+  if (health.service === "install_blocked") return true;
+  if (health.desktopVersion !== undefined) return health.desktopVersion !== 2;
+  return !!health.service && health.service !== "not_installed";
+}
+
 function isReady(health: Health | null): health is Health & { local: string } {
-  return health?.answers === true && health.local !== undefined && health.local !== "";
+  return (
+    health?.service === "running" &&
+    health.answers === true &&
+    health.local !== undefined &&
+    health.local !== ""
+  );
 }
 
 function remainingMs(deadline: number): number {

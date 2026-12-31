@@ -1613,3 +1613,28 @@ func TestDiscoveryWithoutDeviceAuthorityCannotEnableAccount(t *testing.T) {
 	waitForState(false, "error")
 	assertScanState(t, env, id, "signed_in", "error", 2)
 }
+
+func TestUsageRequiresTypedCountsAndExplicitNullOrPrice(t *testing.T) {
+	for _, tc := range []struct {
+		price, input, exact string
+		valid               bool
+	}{
+		{"null", "1", "false", true},
+		{"0", "1", "false", true},
+		{"0", "1", "true", true},
+		{"0.25", "0", "true", true},
+		{"100001", "1", "true", false},
+		{"-1", "1", "true", false},
+		{"false", "1", "true", false},
+		{`"0"`, "1", "true", false},
+		{"null", "1.5", "false", false},
+		{"null", "1000000001", "false", false},
+		{"null", "1", "null", false},
+	} {
+		raw := fmt.Sprintf(`{"runId":"id","seq":0,"type":"usage","payload":{"inputTokens":%s,"outputTokens":0,"cacheTokens":0,"exact":%s,"costUsd":%s}}`, tc.input, tc.exact, tc.price)
+		_, err := parseRunEventsPayload(RunEventsMessage{RunID: "id", Events: []json.RawMessage{json.RawMessage(raw)}})
+		if (err == nil) != tc.valid {
+			t.Errorf("invalid decision on %s: %v", raw, err)
+		}
+	}
+}

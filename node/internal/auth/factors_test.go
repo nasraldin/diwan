@@ -86,7 +86,7 @@ func reauth(t *testing.T, err error) {
 }
 
 // findEverywhere is every text, JSON and bytea column of the database that holds one of these
-// strings (any case) or byte strings (apps/server/test findEverywhere).
+// strings (any case) or byte strings.
 func (e *env) findEverywhere(t *testing.T, texts []string, raw [][]byte) []string {
 	t.Helper()
 	var found []string
@@ -131,19 +131,14 @@ func (e *env) columnHolds(t *testing.T, c column, texts []string, raw [][]byte) 
 	return slices.ContainsFunc(texts, func(s string) bool { return e.count(t, from+`strpos(lower(`+q+`::text), lower($1)) > 0`, s) > 0 })
 }
 
-// The cases of apps/server/src/routes/totp.test.ts and the two-step cases of
-// apps/server/src/routes/auth.test.ts and auth-races.test.ts, by name.
 func TestTwoStepSignIn(t *testing.T) {
 	for _, c := range []struct {
 		name string
 		run  func(*testing.T, *env, Caller)
 	}{
-		// auth.test.ts "two-step sign-in"
 		{"TOTP is asked for on a new device only", testTOTPIsAskedForOnANewDeviceOnly},
 		{"a wrong or reused TOTP code counts toward the lock", testAWrongOrReusedTOTPCodeCountsTowardTheLock},
-		// auth-races.test.ts
 		{"TOTP confirmation checks the code at use time after waiting for the owner lock", testTOTPConfirmationChecksTheCodeAtUseTimeAfterWaitingForTheOwnerLock},
-		// totp.test.ts "two-step sign-in setup"
 		{"TOTP secret is encrypted at rest; only secretRef is stored", testTOTPSecretIsEncryptedAtRestOnlySecretRefIsStored},
 		{"the pending secret is encrypted at rest too", testThePendingSecretIsEncryptedAtRestToo},
 		{"the enrolment secret is never returned again", testTheEnrolmentSecretIsNeverReturnedAgain},
@@ -346,7 +341,6 @@ func (e *env) recoverySignIn(email, code string) (*SignedIn, error) {
 	return e.svc.SignInWithRecoveryCode(context.Background(), RecoveryCodeSignIn{Email: email, Code: code, Device: mac})
 }
 
-// The recovery-code cases of apps/server/src/routes/auth.test.ts and totp.test.ts, by name.
 func TestRecoveryCodeSignIn(t *testing.T) {
 	for _, c := range []struct {
 		name string
@@ -436,7 +430,6 @@ func TestRecoveryCodeRemainsUsableWhenTheDatabaseRefusesSessionCreation(t *testi
 	}
 }
 
-// The cases of apps/server/src/routes/challenge-limit.test.ts, by name.
 func limited(t *testing.T, err error, seconds int) {
 	t.Helper()
 	var l *ChallengeLimited

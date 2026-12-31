@@ -20,12 +20,12 @@
 
 | Findings | Executable check or qualification |
 |---|---|
-| 1, 11–13 | Installed-service collision checks, environment parser, package allowlist and release bump tests. Verify restore on a real prior installation before release. |
-| 2–4 | Contract input tests, Go policy and runner checks, Rust expiry and replay tests. Local authorization is per invocation. Distributed identity enforcement and real channel approval remain gated at G3. |
+| 1, 11–13 | Service version and collision checks at installation, activation and desktop connection, environment parser, package allowlist and release bump tests. Verify restore on a real prior installation before release. |
+| 2–4 | Contract input tests, Go policy and runner checks, Rust expiry and replay tests. The runner reserves each attempt before local authorization. Test a stop, a pause and a changed folder during approval. Distributed identity enforcement and real channel approval remain gated at G3. |
 | 5–7 | [Record writers](review-ownership.md#record-writers), fenced SQL contention, delayed provider settlement, persistent charge replay and correction checks. Qualify PostgreSQL failover separately. |
 | 8–10 | Governance rejects missing links, cycles, multiple writers, retired dependencies and suppressed lint policy. CI runs on untrusted contributions without granting repository write credentials. |
 | 14–15 | Resolve the published issue fixture and contend across workflow definitions. Test recovery with a missing independent journal. Measure actual usable recovery in a destroy-and-restore drill. |
 | 16–17 | The [runner channel tests](../../node/internal/runner/channel/hub_test.go) reject gaps and changed payloads on replay. The [persisted run tests](../../node/internal/runs/control_failure_test.go) hold uncertain dispatches and preserve terminal outcomes. |
-| 18–21 | Router absence, desktop generated client, Swift decoding, mandatory usage fields, Go module verification and retirement checks. |
+| 18–21 | Router absence, desktop generated client, Swift decoding, mandatory usage fields including an explicit null cost for unpriced usage, Go module verification and retirement checks. |
 
 The [historical DIW-977 inventory](../engineering/diw-977-parity.md) is a dated comparison. Historical counts do not establish present coverage. Tests for retired implementation details have no runtime consumer. G0 records any remaining behavioral gaps before promoting a replacement.

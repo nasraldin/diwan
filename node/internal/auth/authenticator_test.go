@@ -23,7 +23,7 @@ const (
 	flagAT = 0x40
 )
 
-// softwareAuthenticator is a passkey for tests, as apps/server/test/webauthn.ts makes one: one EC
+// softwareAuthenticator simulates a passkey with one EC
 // P-256 (ES256) credential, `none` attestation, user presence and verification set unless
 // assertionFlags says otherwise. origin goes in clientDataJSON and rpID is hashed into the
 // authenticator data; change either to test the node's checks. It reads the options as JSON,

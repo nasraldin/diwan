@@ -53,7 +53,7 @@ Each review below defines an independently testable slice. Gate numbers identify
 
 _Who reserves shared spend across projects, providers and concurrent retries?_
 
-**Mission ledger.** Commit plan revision, hold and dispatch intent together under a leadership epoch. Use the [canonical charge identity](controls.md#charge-identity), attribute it to the operation and attempt and retain rate revision, units, cache reads and writes. Project token, currency and device limits independently. Forecast remaining accepted work using recent comparable tasks.
+**Mission ledger.** Check the current [project plan revision](review-ownership.md#record-writers) and leadership epoch in the transaction that commits the ledger hold and scheduler dispatch intent. Use the [canonical charge identity](controls.md#charge-identity), attribute it to the operation and attempt and retain rate revision, units, cache reads and writes. Project token, currency and device limits independently. Forecast remaining accepted work using recent comparable tasks.
 
 **Registry links.** [S38 reservation](registries.md) · [AI-25 model pricing](ai-registry.md) · [AI-30 cost reconciliation](ai-registry.md).
 
@@ -143,7 +143,7 @@ _How are prompts composed, reviewed, pinned and rolled back?_
 
 _Who resolves contradictory assignments and deadlocks?_
 
-**Project supervisor.** Exchange correlated proposals with task revision, dependencies, lease epoch, expiry and cost. Allow bounded counteroffers. Independent reviewers may disagree. Only the supervisor commits an assignment after current policy checks.
+**Project supervisor.** Exchange correlated proposals with task revision, dependencies, lease epoch, expiry and cost. Allow bounded counteroffers. Independent reviewers may disagree. The supervisor proposes an assignment. Only the [scheduler](review-ownership.md#record-writers) commits it after rechecking policy, task revision and leadership epoch.
 
 **Registry links.** [NET-18 agent channel](network-registry.md) · [S15 assignment](registries.md) · [A42 execution lease](registries.md).
 

@@ -170,8 +170,8 @@ func (s *Service) updateActiveRun(ctx context.Context, record *Record, state str
 	return body, err
 }
 
-// Stop ends a run. A paused run, a removed machine, or a machine that does not answer is ended
-// here; a late finished event no longer changes the row.
+// Stop ends paused and revoked runs here. Once the runner has reported progress,
+// a lost stop reply ends the run here and reconciliation stops any remaining work.
 func (s *Service) Stop(ctx context.Context, runID string) (*Record, error) {
 	record, err := s.Store.Get(ctx, nil, runID, false)
 	if err != nil {
@@ -183,30 +183,44 @@ func (s *Service) Stop(ctx context.Context, runID string) (*Record, error) {
 	if IsEnded(record.Run.GetState()) {
 		return nil, refuse(409, "run_not_active")
 	}
-	endHere := func(machineDone bool) (*Record, error) {
-		return s.updateActiveRun(ctx, record, "cancelled", ptrTime(s.now()), StateChange{MachineDone: boolPtr(machineDone)})
-	}
 	if record.Run.GetState() == "paused" {
-		return endHere(record.Progress.MachineDone)
+		return s.cancelHere(ctx, record, record.Progress.MachineDone)
 	}
 	if revoked, err := s.machineRevoked(ctx, record.Run.GetRunnerId()); err != nil {
 		return nil, err
 	} else if revoked {
-		return endHere(true)
+		return s.cancelHere(ctx, record, true)
 	}
 	if err := s.Hub.StopRun(ctx, record.Run.GetId()); err != nil {
-		if machineLacks(err) {
-			return endHere(true)
-		}
-		if unreachable(err) {
-			return endHere(false)
-		}
+		return s.stopWhenHubFails(ctx, record, err)
+	}
+	return s.reread(ctx, record)
+}
+
+func (s *Service) cancelHere(ctx context.Context, record *Record, machineDone bool) (*Record, error) {
+	return s.updateActiveRun(ctx, record, "cancelled", ptrTime(s.now()), StateChange{MachineDone: boolPtr(machineDone)})
+}
+
+func (s *Service) stopWhenHubFails(ctx context.Context, record *Record, err error) (*Record, error) {
+	missing := machineLacks(err)
+	if !missing && !unreachable(err) {
 		if refusal := runnerFailure(err); refusal != nil {
 			return nil, refusal
 		}
 		return nil, err
 	}
-	return s.reread(ctx, record)
+	// Stop can reach the machine before Start. A missing reply or an
+	// unknown run cannot confirm cancellation of an outstanding dispatch.
+	if record.Progress.LastEventSeq < 0 {
+		current, readErr := s.reread(ctx, record)
+		if readErr != nil || IsEnded(current.Run.GetState()) {
+			return current, readErr
+		}
+		if current.Progress.LastEventSeq < 0 {
+			return nil, refuse(502, "runner_unavailable")
+		}
+	}
+	return s.cancelHere(ctx, record, missing)
 }
 
 // Resume continues a paused run, or retries a failed one, on the same branch. The run it
@@ -229,9 +243,13 @@ func (s *Service) Resume(ctx context.Context, runID string) (*Record, error) {
 	if account == nil || account.Account.GetState() != "active" || account.Account.GetRunnerId() != source.Run.GetRunnerId() || account.Tool == nil || *account.Tool != source.Run.GetAdapter() {
 		return nil, refuse(404, "not_found")
 	}
-	continues := "paused"
-	if source.Run.GetState() == "failed" {
-		continues = "failed"
+	hasWork, err := s.Store.hasWorktree(ctx, runID)
+	if err != nil {
+		return nil, err
+	}
+	continues := ""
+	if hasWork {
+		continues = source.Run.GetState()
 	}
 	continued, err := s.handOffForResume(ctx, source)
 	if err != nil {

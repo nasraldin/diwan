@@ -8,6 +8,7 @@ import (
 	"slices"
 	"testing"
 
+	"node/internal/local"
 	"node/internal/supervisor"
 	"node/internal/supervisor/service"
 )
@@ -23,7 +24,13 @@ func TestLogsAndDoctorWorkWithTheNodeStopped(t *testing.T) {
 	if err := layout.Prepare(); err != nil {
 		t.Fatal(err)
 	}
-	cfg := []byte("{\n  \"data\": " + jsonQuote(paths.Data) + ",\n  \"listen\": \"127.0.0.1:9\"\n}\n")
+	cfg, err := json.Marshal(service.Config{
+		DesktopVersion: service.DesktopVersion, Data: paths.Data,
+		Local: local.Default(paths.Data).String(), Listen: "127.0.0.1:9",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(paths.ConfigFile(), cfg, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -71,9 +78,4 @@ func checkOfflineDoctor(t *testing.T, paths service.Paths) {
 	if !slices.Contains(rep.Problems, "unreadable record: interrupted.json") {
 		t.Fatalf("doctor did not report the interrupted process record: %v", rep.Problems)
 	}
-}
-
-func jsonQuote(s string) string {
-	b, _ := json.Marshal(s)
-	return string(b)
 }

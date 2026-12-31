@@ -132,11 +132,13 @@ func (h handlers) Hello(context.Context) (*channel.HelloMessage, error) {
 
 func (h handlers) ActiveRuns() []string { return h.active }
 
-func (h handlers) Command(_ context.Context, c Command) (*channel.RunnerCommandError, error) {
-	if h.command != nil {
-		return h.command(c)
+func (h handlers) Dispatch(_ context.Context, c Command) channel.PendingCommand {
+	return func() (*channel.RunnerCommandError, error) {
+		if h.command != nil {
+			return h.command(c)
+		}
+		return nil, nil
 	}
-	return nil, nil
 }
 
 func (h handlers) Scan(context.Context) (*channel.ScanMessage, error) {

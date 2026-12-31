@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -73,7 +72,7 @@ func (in *Installation) Install(ctx context.Context, opts InstallOptions) (Healt
 		return Health{Service: StateInstallBlocked, Problem: err.Error()}, err
 	}
 	if err := in.place(ctx, opts); err != nil {
-		return Health{}, err
+		return configFailure(err)
 	}
 	// The unit's StandardOutput/Error append to service.log; create logs before systemd starts.
 	if err := os.MkdirAll(filepath.Join(in.Paths.Data, "logs"), 0o700); err != nil {
@@ -137,7 +136,7 @@ func (in *Installation) config(opts InstallOptions) (Config, error) {
 	if endpoint.Network == "npipe" && isolated() {
 		endpoint.Path += "-isolated-" + isolatedID()
 	}
-	cfg := Config{DesktopVersion: 1, Data: in.Paths.Data, Local: endpoint.String()}
+	cfg := Config{DesktopVersion: DesktopVersion, Data: in.Paths.Data, Local: endpoint.String()}
 	if sid, err := local.CurrentUserSID(); err == nil {
 		cfg.AccessSID = sid
 	}
@@ -228,8 +227,8 @@ func (in *Installation) prepare(bundle string) error {
 
 // Start starts the installed service and waits until it answers.
 func (in *Installation) Start(ctx context.Context) (Health, error) {
-	if err := in.Paths.checkPreviousInstall(); err != nil {
-		return Health{Service: StateInstallBlocked, Problem: err.Error()}, err
+	if _, err := in.Paths.StartupConfig(""); err != nil {
+		return configFailure(err)
 	}
 	if err := in.manager.start(ctx); err != nil {
 		return Health{}, err
@@ -244,8 +243,8 @@ func (in *Installation) Stop(ctx context.Context) error { return in.manager.stop
 // program answers with its own version. When it does not, the previous program is put back and
 // started again, and the error says so.
 func (in *Installation) Upgrade(ctx context.Context, program string) (Health, error) {
-	if err := in.Paths.checkPreviousInstall(); err != nil {
-		return Health{Service: StateInstallBlocked, Problem: err.Error()}, err
+	if _, err := in.Paths.StartupConfig(""); err != nil {
+		return configFailure(err)
 	}
 	st, err := in.manager.state(ctx)
 	if err != nil {
@@ -407,7 +406,9 @@ func (in *Installation) Status(ctx context.Context) Health {
 	}
 	cfg, err := ReadConfig(in.Paths.ConfigFile())
 	if err != nil {
-		if h.Problem == "" && st != StateNotInstalled {
+		if incompatibleConfig(err) {
+			h.Service, h.Problem = StateInstallBlocked, err.Error()
+		} else if h.Problem == "" && st != StateNotInstalled {
 			h.Problem = err.Error()
 		}
 		return h
@@ -447,19 +448,16 @@ func (in *Installation) waitHealthy(ctx context.Context, want string) (Health, e
 	}
 }
 
-// health calls SystemService.GetHealth on the node through the local socket or named pipe by
-// default (DIW-973); a TCP listen is only tried when the local endpoint does not answer and one
-// is configured (an installation from before the local socket).
+// Health must come from the installed node's socket or pipe. A different
+// process might be listening on its optional loopback port.
 func health(ctx context.Context, cfg Config) (*systemv1.GetHealthResponse, error) {
-	e := cfg.LocalEndpoint()
-	client := local.Client(e, 5*time.Second)
-	sys := systemv1connect.NewSystemServiceClient(connect.NewClient(connecthttp.NewTransport(client, local.BaseURL())))
-	res, err := sys.GetHealth(ctx, &systemv1.GetHealthRequest{})
-	if err == nil || cfg.Listen == "" {
-		return res, err
+	endpoint, err := local.Parse(cfg.Local)
+	if err != nil {
+		return nil, err
 	}
-	tcp := &http.Client{Timeout: 5 * time.Second}
-	sys = systemv1connect.NewSystemServiceClient(connect.NewClient(connecthttp.NewTransport(tcp, "http://"+cfg.Listen)))
+	client := local.Client(endpoint, 5*time.Second)
+	defer client.CloseIdleConnections()
+	sys := systemv1connect.NewSystemServiceClient(connect.NewClient(connecthttp.NewTransport(client, local.BaseURL())))
 	return sys.GetHealth(ctx, &systemv1.GetHealthRequest{})
 }
 

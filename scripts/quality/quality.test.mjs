@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { ESLint } from "eslint";
 import { GIT } from "../governance/git-path.mjs";
-import { unused } from "@diwan/eslint-config/usage";
+import { references, unused } from "@diwan/eslint-config/usage";
 import { checkRust } from "./rust.mjs";
 
 test("JavaScript stays linted and TypeScript requires typed exports", async () => {
@@ -173,4 +173,11 @@ test("Clippy runs once per Cargo workspace and propagates failures", () => {
       }),
     /warning/,
   );
+});
+
+test("CSS dependencies respect strings and stop at an unterminated comment", () => {
+  const css = `/* @import "ignored"; */ @import "./a.css";
+    a { content: 'url("ignored")'; src: url("fonts/*/a.woff"); }
+    ${"a/*".repeat(10_000)} @import "unreachable";`;
+  assert.deepEqual(references("file.css", css), ["./a.css", "fonts/*/a.woff"]);
 });

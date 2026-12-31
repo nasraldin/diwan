@@ -1,5 +1,11 @@
 # DIW-1016 · Diwan architecture review
 
+## Final review
+
+The CLI, desktop, MCP and OS service require configuration version 2 and use the local socket or pipe. Stop and Pause cover local authorization and the interval before dispatch. The runner checks the approved directory identity, keeps null costs and validates usage before acknowledgement. A retry needs evidence from the attempt chain to use an existing branch. The scheduler commits assignments. The CSS dependency reader advances past comments and strings in one pass.
+
+Local checks include the runner and run store race suites, service regressions, both language catalogs, governance, diagrams, Rust, TypeScript and quality tests. See PR #177 for final CI. Native Unix sockets are restricted in this workspace. The maintainer excluded the unavailable SonarQube service for this merge. Its CI configuration is unchanged.
+
 ## Cutover update
 
 [ADR-0062](docs/adr/0062-clean-cutover.md) supersedes conflicting instructions below. See the [21 findings and evidence](docs/diwan/cutover.md) and [review tracker](ARCHITECTURE_REVIEW_TRACKER.md). The beta uses Connect and the Go runner. The first Rust workspace exercises domain decisions. Retired TypeScript processes, policy and adapters, legacy JSON routes, Swift AppAPI, the patched workflow experiment and bundled helpers have been removed.

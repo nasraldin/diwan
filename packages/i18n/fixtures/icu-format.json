@@ -3692,11 +3692,11 @@
     {
       "id": "en controlPlane.error.install_blocked",
       "locale": "en-GB",
-      "message": "A previous {brand} installation may still be present. Stop it and verify a separate backup of the data and credentials before following the clean install guide.",
+      "message": "Check the installed version of {brand}. Use the matching app for a newer configuration. For an older installation, stop the service and verify a separate backup of data and credentials before following the clean install guide.",
       "args": {
         "brand": "Diwan"
       },
-      "expected": "A previous Diwan installation may still be present. Stop it and verify a separate backup of the data and credentials before following the clean install guide."
+      "expected": "Check the installed version of Diwan. Use the matching app for a newer configuration. For an older installation, stop the service and verify a separate backup of data and credentials before following the clean install guide."
     },
     {
       "id": "en controlPlane.error.data_dir_locked",
@@ -39246,11 +39246,11 @@
     {
       "id": "ar controlPlane.error.install_blocked",
       "locale": "ar-u-nu-latn",
-      "message": "قد توجد نسخة سابقة من {brand} على هذا الجهاز. أوقفها وتحقّق من نسخة احتياطية منفصلة للبيانات وبيانات الاعتماد قبل اتّباع دليل التثبيت من جديد.",
+      "message": "تحقّق من إصدار {brand} المثبّت. إذا كانت الإعدادات أحدث، فاستخدم إصدار التطبيق المطابق لها. إذا كان التثبيت أقدم، فأوقف الخدمة وتحقّق من نسخة احتياطية منفصلة للبيانات وبيانات الاعتماد قبل اتّباع دليل التثبيت من جديد.",
       "args": {
         "brand": "ديوان"
       },
-      "expected": "قد توجد نسخة سابقة من ديوان على هذا الجهاز. أوقفها وتحقّق من نسخة احتياطية منفصلة للبيانات وبيانات الاعتماد قبل اتّباع دليل التثبيت من جديد."
+      "expected": "تحقّق من إصدار ديوان المثبّت. إذا كانت الإعدادات أحدث، فاستخدم إصدار التطبيق المطابق لها. إذا كان التثبيت أقدم، فأوقف الخدمة وتحقّق من نسخة احتياطية منفصلة للبيانات وبيانات الاعتماد قبل اتّباع دليل التثبيت من جديد."
     },
     {
       "id": "ar controlPlane.error.data_dir_locked",

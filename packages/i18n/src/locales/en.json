@@ -244,7 +244,7 @@
   "controlPlane.component.postgres": "Database",
   "controlPlane.component.server": "{brand} server",
   "controlPlane.action.retry": "Try again",
-  "controlPlane.error.install_blocked": "A previous {brand} installation may still be present. Stop it and verify a separate backup of the data and credentials before following the clean install guide.",
+  "controlPlane.error.install_blocked": "Check the installed version of {brand}. Use the matching app for a newer configuration. For an older installation, stop the service and verify a separate backup of data and credentials before following the clean install guide.",
   "controlPlane.error.data_dir_locked": "{brand} is already running on this Mac with the same data folder. Switch to that window, or quit it and try again.",
   "controlPlane.error.data_dir_unwritable": "{brand} can’t write to its data folder. Check that the disk has space and the folder isn’t read-only.",
   "controlPlane.error.binary_missing": "Part of {brand} is missing from the app. Reinstall {brand}, then open it again.",

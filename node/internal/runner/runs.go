@@ -21,7 +21,7 @@ type Runs interface {
 	Adapters() []*domainv1.RunnerAdapter
 	// ActiveRuns are the IDs of the runs going on, for hello and heartbeats.
 	ActiveRuns() []string
-	Start(ctx context.Context, spec *channel.RunSpec) (*channel.RunnerCommandError, error)
+	ReserveStart(ctx context.Context, spec *channel.RunSpec) channel.PendingCommand
 	Send(ctx context.Context, runID, message string) (*channel.RunnerCommandError, error)
 	Pause(ctx context.Context, runID string) (*channel.RunnerCommandError, error)
 	Stop(ctx context.Context, runID string) (*channel.RunnerCommandError, error)
@@ -42,6 +42,7 @@ type RunsEnv struct {
 	Logger         *slog.Logger
 	MachineName    string
 	MaxConcurrency int
+	AuthorizeRun   Authorizer
 }
 
 // NewRuns builds the run manager for a daemon.
@@ -61,9 +62,11 @@ func (NoRuns) Adapters() []*domainv1.RunnerAdapter { return []*domainv1.RunnerAd
 // ActiveRuns is empty.
 func (NoRuns) ActiveRuns() []string { return []string{} }
 
-// Start refuses: no adapter has the name the spec asks for.
-func (NoRuns) Start(_ context.Context, spec *channel.RunSpec) (*channel.RunnerCommandError, error) {
-	return &channel.RunnerCommandError{Code: "unknown_adapter", Message: fmt.Sprintf("This runner has no adapter named %q", spec.Adapter)}, nil
+// ReserveStart refuses because no adapter is registered.
+func (NoRuns) ReserveStart(_ context.Context, spec *channel.RunSpec) channel.PendingCommand {
+	return func() (*channel.RunnerCommandError, error) {
+		return &channel.RunnerCommandError{Code: "unknown_adapter", Message: fmt.Sprintf("This runner has no adapter named %q", spec.Adapter)}, nil
+	}
 }
 
 // Send refuses: there is no such run here.

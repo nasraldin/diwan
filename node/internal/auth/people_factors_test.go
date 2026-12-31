@@ -8,8 +8,7 @@ import (
 	"testing"
 )
 
-// insertTestPasskey stores a passkey with no real key, as apps/server/src/routes/devices.test.ts
-// does, bound to a device.
+// insertTestPasskey stores a device-bound passkey with no real key.
 func (e *env) insertTestPasskey(t *testing.T, userID, deviceID, deviceType string, transports ...string) string {
 	t.Helper()
 	id := make([]byte, 16)
@@ -41,7 +40,6 @@ func (e *env) passkeyIDs(t *testing.T) []string {
 	return ids
 }
 
-// apps/server/src/routes/devices.test.ts, by name.
 func TestRevokingADeviceDeletesEverySingleDevicePasskeyBoundToItNotSyncedOnes(t *testing.T) {
 	e := newEnv(t)
 	first := e.signUpOwner(t)
@@ -75,8 +73,7 @@ func TestRevokingADeviceDeletesEverySingleDevicePasskeyBoundToItNotSyncedOnes(t 
 	}
 }
 
-// Go only (the TypeScript server has one person): each person's second factors are their own,
-// and a removal takes them away.
+// Each person's second factors are their own and are removed with the account.
 func TestSecondFactorsArePerPerson(t *testing.T) {
 	t.Run("an invited person gets their own ten recovery codes", testAnInvitedPersonGetsTheirOwnTenRecoveryCodes)
 	t.Run("a passkey signs its own person in, and unlocks only their sessions", testAPasskeySignsItsOwnPersonInAndUnlocksOnlyTheirSessions)

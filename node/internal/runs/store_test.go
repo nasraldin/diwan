@@ -256,7 +256,8 @@ func TestPauseResumeAndStop(t *testing.T) {
 	// The machine then says it paused, so the run can be continued.
 	if err := w.store.InTx(t.Context(), func(tx events.Executor) error {
 		_, err := w.store.ApplyEvents(t.Context(), tx, paused.Run.GetId(), []*domainv1.RunEvent{
-			runEvent(paused.Run.GetId(), 0, "paused", map[string]any{"reason": "requested"}),
+			runEvent(paused.Run.GetId(), 0, "started", map[string]any{"adapter": "claude-code", "adapterVersion": "1"}),
+			runEvent(paused.Run.GetId(), 1, "paused", map[string]any{"reason": "requested"}),
 		})
 		return err
 	}); err != nil {
@@ -398,7 +399,10 @@ func TestR9RetryKeepsTheBranchAndExplainsTheFailure(t *testing.T) {
 	}
 	id := first.Run.GetId()
 	if err := w.store.InTx(ctx, func(tx events.Executor) error {
-		_, err := w.store.ApplyEvents(ctx, tx, id, []*domainv1.RunEvent{runEvent(id, 0, "finished", map[string]any{"outcome": "failed"})})
+		_, err := w.store.ApplyEvents(ctx, tx, id, []*domainv1.RunEvent{
+			runEvent(id, 0, "started", map[string]any{"adapter": "claude-code", "adapterVersion": "1"}),
+			runEvent(id, 1, "finished", map[string]any{"outcome": "failed"}),
+		})
 		return err
 	}); err != nil {
 		t.Fatal(err)

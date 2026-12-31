@@ -258,10 +258,12 @@ func (r *runs) Adapters() []*domainv1.RunnerAdapter {
 	return []*domainv1.RunnerAdapter{{Id: "claude-code", Version: "1.0.0"}}
 }
 func (r *runs) ActiveRuns() []string { return r.active }
-func (r *runs) Start(_ context.Context, spec *channel.RunSpec) (*channel.RunnerCommandError, error) {
-	r.note("start")
-	r.startSpec = spec
-	return &channel.RunnerCommandError{Code: "adapter_failed", Message: "401 for key " + r.leak}, nil
+func (r *runs) ReserveStart(_ context.Context, spec *channel.RunSpec) channel.PendingCommand {
+	return func() (*channel.RunnerCommandError, error) {
+		r.note("start")
+		r.startSpec = spec
+		return &channel.RunnerCommandError{Code: "adapter_failed", Message: "401 for key " + r.leak}, nil
+	}
 }
 func (r *runs) Send(_ context.Context, id, message string) (*channel.RunnerCommandError, error) {
 	r.note("send " + id + " " + message)
