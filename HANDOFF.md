@@ -20,6 +20,8 @@ The [d7810c8 run](https://github.com/nasraldin/diwan/actions/runs/52929417866) p
 
 Recheck the hosted results on the latest revision before promotion. The smoke tests do not cover a complete native desktop session or deployment.
 
+[21357e5](https://github.com/nasraldin/diwan/actions/runs/52933178530) passed Verify, scanners, the Apple client, all desktop builds and the 12 Compose checks. The live shell exposed two fixture assumptions. Match the command line separately from the Bash activity summary. Wait for terminal success before leaving the usage scenarios so cleanup cannot race completion. Three local race runs confirmed the original and resumed charges, subscription estimate and empty active list with the real Go runner and test provider.
+
 ## Earlier review work
 
 [ADR-0061](docs/adr/0061-review-integration.md) · P51–P60 reviewed. DIW-1040 remains proposed. Require single-writer evidence, platform budgets, independent recovery and explicit release exclusions before promotion.

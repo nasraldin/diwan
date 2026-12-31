@@ -10,6 +10,7 @@ import {
   ProviderAccountList,
   type RefreshSessionRequest,
   Run,
+  RunList,
   RunnerEnrollment,
   RunnerList,
   TokenPair,
@@ -223,9 +224,7 @@ describe("desktop shell", () => {
   afterEach(async () => {
     await rendererCoverage?.capture();
     if (controlledRuns.size === 0) return;
-    const { runs } = (await ownerRpc("listRuns", { query: { scope: "active" } })) as {
-      runs: { id: string; handoffFrom: string | null }[];
-    };
+    const { runs } = RunList.parse(await ownerRpc("listRuns", { query: { scope: "active" } }));
     const ownedRuns = runs.filter(
       ({ id, handoffFrom }) =>
         controlledRuns.has(id) || (handoffFrom !== null && controlledRuns.has(handoffFrom)),
@@ -234,7 +233,7 @@ describe("desktop shell", () => {
     await Promise.all(
       ownedRuns.map(async ({ id }) => {
         await ownerRpc("stopRun", { params: { runId: id } });
-        await waitForCancelled(id);
+        await waitForRunState(id, "cancelled");
       }),
     );
   }, 40_000);
@@ -1206,11 +1205,14 @@ describe("desktop shell", () => {
     return run.id;
   }
 
-  async function waitForCancelled(runId: string): Promise<void> {
+  async function waitForRunState(
+    runId: string,
+    expected: "succeeded" | "cancelled",
+  ): Promise<void> {
     await vi.waitFor(
       async () => {
         const run = Run.parse(await ownerRpc("getRun", { params: { runId } }));
-        expect(run.state).toBe("cancelled");
+        expect(run.state).toBe(expected);
       },
       { timeout: 30_000, interval: 200 },
     );
@@ -1378,7 +1380,7 @@ describe("desktop shell", () => {
     }, resumedId);
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
-    await waitForCancelled(resumedId);
+    await waitForRunState(resumedId, "cancelled");
   });
 
   it("shows runner file changes, keeps the latest change per path, and opens their run from Library", async () => {
@@ -1412,7 +1414,7 @@ describe("desktop shell", () => {
       .waitFor();
 
     await page.getByRole("tab", { name: copy["run.tab.terminal"], exact: true }).click();
-    await page.locator(".xterm-rows").getByText("pnpm test", { exact: false }).waitFor();
+    await page.locator(".xterm-rows").getByText("$ pnpm test", { exact: true }).waitFor();
     await openDesktopPage("#/library");
     const artifacts = page.locator(".dw-library-grid");
     const entry = artifacts.getByRole("button", { name: "other.txt", exact: true });
@@ -1576,7 +1578,8 @@ describe("desktop shell", () => {
   it("shows recorded usage for today and flags unavailable multi-day billing windows", async () => {
     const copy = catalogs.en;
     const title = "Usage recorded by a live run";
-    controlledRuns.add(await startFixtureRun(title, "record usage for the billing window test"));
+    const runId = await startFixtureRun(title, "record usage for the billing window test");
+    await waitForRunState(runId, "succeeded");
     await openDesktopPage("#/usage");
     const usage = page.locator('section[aria-labelledby="usage-runs"]');
     const recordedCost = usage
@@ -1647,19 +1650,10 @@ describe("desktop shell", () => {
     const resumed = Run.parse(await ownerRpc("resumeRun", { params: { runId: originalId } }));
     expect(resumed.taskKey).toBe(original.taskKey);
 
-    await expect
-      .poll(
-        async () => {
-          const summary = UsageSummary.parse(
-            await ownerRpc("getUsage", { query: { period: "today" } }),
-          );
-          return summary.runs.some(
-            ({ runId, usage }) => runId === resumed.id && usage.exactCostUsd > 0,
-          );
-        },
-        { timeout: 30_000 },
-      )
-      .toBe(true);
+    // A usage event can arrive before the runner commits its final outcome.
+    await waitForRunState(resumed.id, "succeeded");
+    const ranked = UsageSummary.parse(await ownerRpc("getUsage", { query: { period: "today" } }));
+    expect(ranked.runs.find(({ runId }) => runId === resumed.id)?.usage.exactCostUsd).toBe(3.45);
     // The page refreshes the persisted summary at most once a second while runs are changing.
     await expect.poll(() => bars.count(), { timeout: 30_000 }).toBe(2);
     expect(await bars.nth(1).evaluate((bar, previous) => bar === previous, originalBar)).toBe(true);
@@ -1678,7 +1672,7 @@ describe("desktop shell", () => {
     await expect.poll(() => subscription.count()).toBe(0);
     const originalApiSegment = await apiSegment.elementHandle();
     const metered = await startFixtureRun("Usage from a subscription", subscriptionUsagePrompt);
-    controlledRuns.add(metered);
+    await waitForRunState(metered, "succeeded");
     await expect.poll(() => subscription.count(), { timeout: 30_000 }).toBe(1);
     expect(
       await apiSegment.evaluate((segment, previous) => segment === previous, originalApiSegment),
@@ -4378,7 +4372,7 @@ describe("desktop shell", () => {
     await row.getByRole("button", { name: new RegExp(title) }).click();
     await page.waitForURL((url) => url.hash === `#/runs/${id}`);
     await page.getByRole("button", { name: copy["run.action.stop"], exact: true }).click();
-    await waitForCancelled(id);
+    await waitForRunState(id, "cancelled");
 
     await openDesktopPage("#/agents");
     await filter(copy["agents.filter.active"]).click();
@@ -4425,7 +4419,7 @@ describe("desktop shell", () => {
     await board.getByRole("tab", { name: copy["board.view.list"], exact: true }).click();
     await board.locator(".dw-board-list").getByRole("button", { name: title, exact: true }).click();
     await sheet.getByRole("button", { name: copy["run.action.stop"], exact: true }).click();
-    await waitForCancelled(id);
+    await waitForRunState(id, "cancelled");
     await page.keyboard.press("Escape");
   });
 
@@ -4433,11 +4427,7 @@ describe("desktop shell", () => {
     const copy = catalogs.en;
     const title = "Run delivered by the enrolled machine";
     const id = await startFixtureRun(title, "complete the task");
-    await expect
-      .poll(async () => Run.parse(await ownerRpc("getRun", { params: { runId: id } })).state, {
-        timeout: 30_000,
-      })
-      .toBe("succeeded");
+    await waitForRunState(id, "succeeded");
     await openDesktopPage("#/home");
     const homeDigest = page.getByRole("region", {
       name: copy["home.sinceYouLastLooked"],
