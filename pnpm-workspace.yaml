@@ -68,13 +68,6 @@ strictDepBuilds: true
 minimumReleaseAge: 1440
 # Install scripts run only for packages listed true here (strictDepBuilds fails on any other).
 allowBuilds:
-  # Restores the symlinks inside its bundled Postgres binaries; without it Postgres cannot start.
-  "@embedded-postgres/darwin-arm64": true
-  "@embedded-postgres/darwin-x64": true
-  "@embedded-postgres/linux-arm64": true
-  "@embedded-postgres/linux-x64": true
-  # Windows on Arm uses this x64 build too, under emulation (no arm64 build exists; DIW-888).
-  "@embedded-postgres/windows-x64": true
   # Build tools bring esbuild; its script only re-checks the platform binary.
   esbuild: false
 
@@ -92,7 +85,7 @@ overrides:
   # app-builder-lib requests ~7.7.3, below the fix for GHSA-rfgr-cjwv-66j6.
   "semver@7": 7.8.6
   tar: 8.1.5
-  # GHSA-g3hv-75wg-m249 (DoS via globparts amplification) is fixed only in minimatch 11.0.1+.
+  # GHSA-p9q2-3w37-w9wr and GHSA-69rp-mmxg-f33g require a current minimatch 11.
   # ESLint now accepts 11, but desktop packaging still resolves older majors without this pin.
   # Remove when the unforced lockfile meets https://github.com/nasraldin/diwan/issues/13.
-  "minimatch@<11": 11.0.12
+  "minimatch@<11": 11.0.31

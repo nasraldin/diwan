@@ -19,7 +19,7 @@ function checkEntry(path: string, directory: boolean, allowedHelper?: string): v
     (!directory &&
       normalized !== allowedHelper &&
       name.toLowerCase().replace(/\.exe$/, "") === brand.slug) ||
-    /(?:^|\/)node_modules\/(?:@diwan\/(?:server|runner|adapters|engine)|@embedded-postgres|embedded-postgres)(?:\/|$)/.test(
+    /(?:^|\/)node_modules\/(?:@diwan\/(?:server|runner|adapters|engine|policy)|@embedded-postgres|embedded-postgres|pg)(?:\/|$)/.test(
       normalized,
     )
   ) {

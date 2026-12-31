@@ -94,8 +94,7 @@ while IFS= read -r -d '' file; do
   relative="${file#"$APP"/}"
   if [[ "$team" != "not set" ]]; then fail "a Developer ID build lifts library validation: $relative"; fi
   [[ "$relative" =~ ^Contents/MacOS/Diwan$ ||
-    "$relative" =~ ^Contents/Frameworks/Diwan\ Helper[^/]*\.app/Contents/MacOS/ ||
-    "$relative" =~ /@embedded-postgres/darwin-[^/]+/native/bin/ ]] ||
+    "$relative" =~ ^Contents/Frameworks/Diwan\ Helper[^/]*\.app/Contents/MacOS/ ]] ||
     fail "library validation lifted for an unexpected program: $relative"
 done < <(find "$APP" -type f \( -perm +111 -o -name '*.dylib' -o -name '*.so' \) -print0)
 echo "Mach-O files: $machos; library validation lifted for $lifted (TeamIdentifier=$team)"

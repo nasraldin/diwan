@@ -1,7 +1,5 @@
-// electron-builder (docs/13 §1 Packaging): the desktop app and the node program (`diwan`),
-// for macOS (`--mac`), Linux (`--linux`: AppImage and .deb) and Windows (`--win`: NSIS), each
-// for the architectures below. The package does not contain PostgreSQL, Temporal or Node.js:
-// the node starts those on the machine (DIW-975).
+// Package the Electron shell and the diwan executable for each supported architecture.
+// The node installs its PostgreSQL distribution separately on the target machine.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -135,13 +133,9 @@ export default {
     "dist/renderer/**/*",
     "package.json",
     "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
-    "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
+    "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts}",
     "!node_modules/@diwan/*/{.turbo,coverage}/**",
     "!**/*.{log,tsbuildinfo}",
-    "!node_modules/embedded-postgres/**",
-    "!node_modules/@embedded-postgres/**",
-    "!node_modules/pg/**",
-    "!node_modules/@diwan/server/**",
   ],
   extraResources: [
     { from: `dist/node-\${arch}/${BINARY}`, to: BINARY },

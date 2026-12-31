@@ -55,6 +55,7 @@ function retired(file, read) {
     )
   ) {
     const text = read();
+    if (file === "pnpm-workspace.yaml" && text.includes("@embedded-postgres/")) return true;
     return packages.test(text) || scripts.test(text);
   }
   return false;
@@ -75,6 +76,7 @@ test("retired entry points, imports and dependencies stay out of builds", () => 
 test("the retirement guard distinguishes imports and manifest entries from rejection fixtures", () => {
   for (const [file, content] of [
     ["apps/runner/src/main.ts", ""],
+    ["pnpm-workspace.yaml", 'allowBuilds:\n  "@embedded-postgres/linux-x64": true'],
     ["packages/policy/package.json", "{}"],
     ["packages/demo/package.json", '{"devDependencies":{"@diwan/server":"workspace:*"}}'],
     ["apps/desktop/package.json", '{"scripts":{"start":"node ../apps/runner/dist/cli.js"}}'],

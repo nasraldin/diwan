@@ -8,6 +8,8 @@ This is a breaking clean installation. Quiesce and back up a previous installati
 
 Local validation covered governance, generated contracts, 220 diagrams, Rust, Go lint and targeted race tests, TypeScript, English and Arabic, Swift wire tests, packaging, site and CI rules. The sandbox denied Unix socket creation for the Go and Electron suites. Full native CI, installed upgrades and independent recovery drills still require evidence.
 
+The first hosted audit reported six advisories across two transitive dependencies. The updated lockfile resolves minimatch 11.0.31 and its nonrecursive matcher 1.1.14. The frozen install and production audit passed locally. Removed stale npm installation permissions and the retired Mac helper exception. Check the current commit in Actions.
+
 ## Earlier review work
 
 [ADR-0061](docs/adr/0061-review-integration.md) · P51–P60 reviewed. DIW-1040 remains proposed. Require single-writer evidence, platform budgets, independent recovery and explicit release exclusions before promotion.

@@ -148,7 +148,7 @@ function main() {
   }
 
   console.log("go check: known vulnerabilities");
-  // Bound the scanner on shared CI workers without constraining the embedded Temporal server.
+  // Bound the scanner on shared CI workers.
   const scanEnv =
     process.env.GITHUB_ACTIONS === "true" ? { GOMEMLIMIT: "1536MiB", GOMAXPROCS: "2" } : {};
   if (go(["run", GOVULNCHECK, "./..."], { cwd: module, env: scanEnv }).status !== 0) {

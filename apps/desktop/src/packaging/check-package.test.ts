@@ -44,6 +44,20 @@ it.each([
     valid: false,
   },
   {
+    platform: "linux",
+    binary: "diwan",
+    entry: "node_modules/pg/index.js",
+    loose: "helper",
+    valid: false,
+  },
+  {
+    platform: "linux",
+    binary: "diwan",
+    entry: "node_modules/@diwan/policy/index.js",
+    loose: "helper",
+    valid: false,
+  },
+  {
     platform: "win32",
     binary: "diwan.exe",
     entry: "main.js",
